@@ -9,7 +9,7 @@ Soundboard und Voice Changer für Windows. Keine Admin-Rechte, keine Paywall, ke
 ## Was es kann
 - **Soundboard:** 168 Sounds, eigene Boards, Tasten, die auch im Spiel gehen, Zuschneiden, Tempo, Aufnehmen
 - **Voice Changer:** 29 Stimmen, eigene Mischungen und eine Stimmprobe zum Ausprobieren
-- **Musik:** Ton aus Spotify oder einem anderen Programm mit ins Mikrofon geben
+- **Musik:** Ton aus Spotify oder einem anderen Programm mit ins Mikrofon geben, automatisch laut genug
 - **MyInstants:** direkt in der App suchen, abspielen und aufs Board legen
 - **Community:** Sounds teilen und laden, neue Uploads werden vorher geprüft
 
@@ -21,7 +21,7 @@ Soundboard und Voice Changer für Windows. Keine Admin-Rechte, keine Paywall, ke
 
 Beide nutzen dieselben Daten in `%APPDATA%\Chemboard`. Die Dateien sind nicht signiert, deshalb kann Windows beim ersten Start warnen.
 
-**Damit andere dich hören,** braucht Windows ein virtuelles Mikrofon, zum Beispiel [VB-CABLE](https://vb-audio.com/Cable/). Dessen Installation braucht einmal Admin-Rechte. Chemboard erkennt es und zeigt dir, was du in Discord auswählen musst.
+**Damit andere dich hören,** braucht Windows ein virtuelles Mikrofon, zum Beispiel [VB-CABLE](https://vb-audio.com/Cable/). Dessen Installation braucht einmal Admin-Rechte. Chemboard erkennt es und zeigt dir, was du in Discord auswählen musst. Ohne Admin-Rechte kannst du in Discord das Chemboard-Fenster mit Ton teilen, dann hören die anderen Sounds und Musik.
 
 ## Aus dem Quellcode
 ```
@@ -41,7 +41,7 @@ npm run dist     # beide EXE-Dateien nach dist/ bauen
 | `renderer/board.js`, `voice.js`, `music.js`, `web.js`, `community.js`, `settings.js`, `mixer.js` | Je ein Bereich |
 | `renderer/devices.js`, `keys.js` | Audiogeräte und Einrichtung, Tasten |
 | `renderer/audio.js` | Audiowege, Lautstärke-Angleichung, Stimmkette |
-| `renderer/voice-processor.js`, `limiter.js` | Echtzeit-Stimme und Limiter |
+| `renderer/voice-processor.js`, `limiter.js`, `leveler.js` | Echtzeit-Stimme, Limiter und Musik-Lautstärke |
 | `cloud/` | Community bei Supabase: `schema.sql` und Edge Function `community.ts` |
 | `server/server.js` | Community-Server für den eigenen PC oder eigenen Host |
 

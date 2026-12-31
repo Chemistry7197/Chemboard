@@ -79,16 +79,20 @@ class VoiceChain {
 export class Engine extends EventTarget {
   async init() {
     const mk = () => new AudioContext({ latencyHint: 'interactive', sampleRate: 48000 }), o = this.out = mk(), m = this.mon = mk();
-    await Promise.all([o, m].flatMap(c => [c.audioWorklet.addModule('voice-processor.js'), c.audioWorklet.addModule('limiter.js')]));
+    await Promise.all([o, m].flatMap(c => [c.audioWorklet.addModule('voice-processor.js'), c.audioWorklet.addModule('limiter.js'), c.audioWorklet.addModule('leveler.js')]));
     const meter = c => { const a = c.createAnalyser(); a.fftSize = 1024; return a; };
     this.tmp = new Float32Array(1024);
     this.outMaster = o.createGain(); this.outMeter = meter(o); this.outMaster.connect(this.limiter(o)).connect(this.outMeter).connect(o.destination);
     this.monMaster = m.createGain(); this.monMeter = meter(m); this.monMaster.connect(this.limiter(m)).connect(this.monMeter).connect(m.destination);
     this.sndOut = o.createGain(); this.sndMeter = meter(o); this.sndOut.connect(this.sndMeter).connect(this.outMaster);
     this.sndMon = m.createGain(); this.sndMon.connect(this.monMaster);
-    // Musik aus einem anderen Programm: geht nur an die anderen, du hörst sie ja schon
+    // Musik aus einem anderen Programm: erst auf feste Lautheit bringen, dann mischen.
+    // Auf die eigenen Kopfhörer geht sie nur auf Wunsch (für die Bildschirmübertragung in Discord).
     this.musVol = o.createGain(); this.musDuck = o.createGain(); this.musMeter = meter(o); this.musVol.gain.value = 0;
-    this.musVol.connect(this.musDuck).connect(this.musMeter).connect(this.outMaster);
+    const leveler = c => new AudioWorkletNode(c, 'chem-level', { numberOfInputs: 1, outputChannelCount: [2] });
+    this.musLev = leveler(o); this.musLev.port.onmessage = e => { this.musicInfo = e.data; };
+    this.musLev.connect(this.musVol).connect(this.musDuck).connect(this.musMeter).connect(this.outMaster);
+    this.musLevMon = leveler(m); this.musMon = m.createGain(); this.musMon.gain.value = 0; this.musLevMon.connect(this.musMon).connect(this.monMaster);
     // Stimme für die anderen
     this.voice = new VoiceChain(o); this.voiceVol = o.createGain(); this.duck = o.createGain();
     this.voice.onlevel = d => { this.mic = d; this.talkDuck(); };
@@ -123,16 +127,19 @@ export class Engine extends EventTarget {
 
   /* Stimme */
   setVoice(params, on, gate, clear) { this.voice.set(params, on, gate, clear); this.probe.set(params, on, -60, clear); }
-  levels({ voice, sounds, monitor, self, muted, music }) {
+  levels({ voice, sounds, monitor, self, muted, music, musicSelf, musicEven }) {
     this.micMuted = muted;
     const s = (g, v, c) => g.gain.setTargetAtTime(v, c.currentTime, .015);
-    s(this.voiceVol, muted ? 0 : curve(voice), this.out); s(this.sndOut, curve(sounds), this.out); s(this.musVol, curve(music), this.out);
+    s(this.voiceVol, muted ? 0 : curve(voice), this.out); s(this.sndOut, curve(sounds), this.out); s(this.musVol, curve(music), this.out); s(this.musMon, musicSelf ? curve(music) : 0, this.mon);
+    for (const l of [this.musLev, this.musLevMon]) l.port.postMessage({ on: musicEven });
     s(this.sndMon, curve(monitor), this.mon); s(this.selfGain, self ? 1 : 0, this.mon);
   }
   talkDuck() { // Musik leiser, solange du sprichst
-    const t = this.out.currentTime; if (this.mic.level > .03) this.talkAt = t;
+    // Nur echte Stimme zählt: hat eine Tonhöhe und liegt deutlich über dem Grundrauschen
+    const t = this.out.currentTime, l = this.mic.level, f = this.floor ?? l; this.floor = l < f ? l : Math.min(f * 1.004 + 1e-6, .2);
+    if (this.mic.hz > 0 && l > Math.max(.04, this.floor * 4)) this.talkAt = t;
     const low = this.musicDuck && !this.micMuted && t - (this.talkAt ?? -9) < .7;
-    if (low !== this.ducked) { this.ducked = low; this.musDuck.gain.setTargetAtTime(low ? .25 : 1, t, low ? .06 : .3); }
+    if (low !== this.ducked) { this.ducked = low; this.musDuck.gain.setTargetAtTime(low ? .5 : 1, t, low ? .06 : .3); }
   }
   // Nimmt auf, bis stop() gerufen wird. processed: mit Stimmeffekt, sonst das rohe Mikrofon.
   record(processed = true) {
@@ -153,10 +160,15 @@ export class Engine extends EventTarget {
   async startMusic(onEnd) { // fragt den Ton an, den der Hauptprozess vorher ausgewählt hat
     const s = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2 } });
     this.stopMusic(); s.getVideoTracks().forEach(t => t.stop()); const a = s.getAudioTracks()[0]; if (!a) throw new Error('kein Ton');
-    this.music = s; this.musSrc = this.out.createMediaStreamSource(new MediaStream([a])); this.musSrc.connect(this.musVol);
+    this.music = s; this.musicInfo = null;
+    this.musSrc = this.out.createMediaStreamSource(new MediaStream([a])); this.musSrc.connect(this.musLev);
+    this.musSrcMon = this.mon.createMediaStreamSource(new MediaStream([a])); this.musSrcMon.connect(this.musLevMon);
     a.onended = () => { if (this.music === s) { this.stopMusic(); onEnd(); } };
   }
-  stopMusic() { if (this.musSrc) this.musSrc.disconnect(); if (this.music) this.music.getTracks().forEach(t => t.stop()); this.music = this.musSrc = null; }
+  stopMusic() {
+    for (const n of [this.musSrc, this.musSrcMon]) if (n) n.disconnect();
+    if (this.music) this.music.getTracks().forEach(t => t.stop()); this.music = this.musSrc = this.musSrcMon = this.musicInfo = null;
+  }
 
   /* Sounds */
   buffer(key, load) {

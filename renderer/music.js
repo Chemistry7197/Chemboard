@@ -31,6 +31,17 @@ setInterval(async () => {
   } catch {} finally { checking = false; }
 }, 5000);
 
+// Zeigt laufend, ob Ton ankommt. Sagt klar, woran es liegt, wenn nicht.
+let silent = 0;
+function state() {
+  const i = engine.musicInfo, el = $('#mstate'); if (!M.now || M.wait) { silent = 0; return; }
+  silent = i && i.db > -80 ? 0 : silent + .5; if (!el) return;
+  const bad = silent > 3; el.className = bad ? 'warn' : 'muted'; $('#mretry').hidden = !bad;
+  el.textContent = bad ? `Aus ${M.now.name} kommt kein Ton. Läuft die Musik auf diesem PC? Der Regler im Programm und im Windows-Lautstärkemixer darf leise stehen, aber nicht auf null.`
+    : !i || silent ? 'Hört hinein …' : i.gain > 1 ? `Ton kommt an und wird automatisch um ${Math.round(i.gain)} dB lauter gemacht.` : 'Ton kommt an.';
+}
+setInterval(state, 500);
+
 views.music = fresh => {
   if (fresh && !M.busy) return fetchApps();
   const n = M.now, on = S.set.musicOn, live = n && !M.wait;
@@ -40,11 +51,16 @@ views.music = fresh => {
     h('section', { class: 'card' }, h('div', { class: 'bar' }, h('h1', {}, !n ? 'Musik über dein Mikro' : M.wait ? `Warte auf ${n.name}` : on ? `${n.name} läuft über dein Mikro` : `${n.name} ist stumm für die anderen`), h('span', { class: 'grow' }),
       live && h('button', { class: on ? 'on' : '', onclick: toggleMusic }, on ? 'Musik an' : 'Musik aus'), n && h('button', { onclick: disconnect }, 'Trennen')),
     !n ? h('p', { class: 'muted' }, 'Starte die Musik wie gewohnt und verbinde hier das Programm. Die anderen hören nur dieses Programm, nicht dein Spiel und nicht Discord.')
-      : [M.wait ? h('p', { class: 'muted' }, 'Das Programm ist zu. Sobald du es wieder öffnest, verbindet sich Chemboard von selbst.') : h('div', { class: 'meter' }, h('i', { 'data-m': 'mus' })),
-        field('Lautstärke für die anderen', slider(0, 1.4, .02, S.set.vMusic, v => { S.set.vMusic = v; levels(); emit('mixer'); }, 'Lautstärke für die anderen'), 'Deine eigene stellst du im Programm ein'),
+      : [M.wait ? h('p', { class: 'muted' }, 'Das Programm ist zu. Sobald du es wieder öffnest, verbindet sich Chemboard von selbst.') : [h('div', { class: 'meter' }, h('i', { 'data-m': 'mus' })),
+        h('div', { class: 'row' }, h('span', { id: 'mstate', class: 'muted' }, 'Hört hinein …'), h('button', { id: 'mretry', hidden: true, onclick: guard(async () => { silent = 0; await connect(n); }) }, 'Neu verbinden'))],
+        field('Lautstärke für die anderen', slider(0, 1.4, .02, S.set.vMusic, v => { S.set.vMusic = v; levels(); emit('mixer'); }, 'Lautstärke für die anderen'), 'Unabhängig davon, wie laut du selbst hörst'),
+        toggle('Automatisch laut genug', S.set.musicEven, v => { S.set.musicEven = v; levels(); }, 'Auch wenn das Programm ganz leise steht'),
         toggle('Leiser, wenn du sprichst', S.set.musicDuck, v => { S.set.musicDuck = v; levels(); }),
-        n.pid !== 'all' && h('p', { class: 'muted' }, 'Bewegt sich der Balken nicht? Dann spielt gerade nichts, oder die Musik läuft auf einem anderen Gerät, zum Beispiel deinem Handy.')],
-    !route() && h('div', { class: 'row' }, h('span', { class: 'warn' }, 'Noch hören dich die anderen nicht, es fehlt ein virtuelles Mikrofon.'), h('button', { onclick: setupDialog }, 'Einrichten')),
+        toggle('Für Bildschirmübertragung', S.set.musicSelf, v => { S.set.musicSelf = v; levels(); redraw('music'); }, 'Spielt die Musik auch über Chemboard ab'),
+        S.set.musicSelf && h('p', { class: 'muted note' }, `Du hörst die Musik jetzt über Chemboard. Stell ${n.name} selbst fast ganz leise, sonst hörst du sie doppelt.`)],
+    !route() && [h('p', { class: 'warn' }, 'Über das Mikrofon hört dich noch niemand, dafür fehlt ein virtuelles Mikrofon.'),
+      h('p', {}, 'Ohne Admin-Rechte geht es so: „Für Bildschirmübertragung“ einschalten, in Discord auf „Bildschirm teilen“ gehen, das Chemboard-Fenster wählen und den Ton mit übertragen.'),
+      h('div', { class: 'row' }, h('button', { onclick: setupDialog }, 'Andere Wege zeigen'))],
     h('p', { class: 'muted' }, 'Schalte in Discord unter „Sprache & Video“ die Rauschunterdrückung und Echounterdrückung aus, sonst klingt Musik zerhackt.')),
     h('section', { class: 'card' }, h('div', { class: 'bar' }, h('h2', {}, 'Laufende Programme'), h('span', { class: 'grow' }), h('button', { disabled: M.busy, onclick: fetchApps }, M.busy ? 'Sucht …' : 'Neu suchen')),
       M.err ? h('p', {}, M.err) : !M.apps ? h('p', { class: 'muted' }, 'Sucht nach Programmen …') : h('div', { class: 'list' },

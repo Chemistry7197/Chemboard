@@ -12,17 +12,18 @@ export const S = {}, lib = { builtin: [] };
 
 const token = () => crypto.randomUUID() + crypto.randomUUID();
 const DEFAULT = () => ({
-  v: 2, over: {}, own: [], boards: [], mixes: [], uploads: {}, stats: {}, vkeys: {}, mods: {}, client: crypto.randomUUID(), admin: token(),
+  v: 3, over: {}, own: [], boards: [], mixes: [], uploads: {}, stats: {}, vkeys: {}, mods: {}, client: crypto.randomUUID(), admin: token(),
   voice: { id: 'p:Normal', p: {}, on: false },
   set: {
     mic: null, out: null, mon: null, noise: true, auto: false, clear: false, gate: -60, duck: false, single: false, again: 'neu', even: true,
-    tray: false, muted: false, self: false, vVoice: 1, vMusic: .6, musicOn: true, musicDuck: true, vSounds: .8, vMon: .7,
+    tray: false, muted: false, self: false, vVoice: 1, vMusic: 1, musicOn: true, musicDuck: false, musicEven: true, musicSelf: false, vSounds: .8, vMon: .7,
     size: 112, sort: 'gruppe', keys: {}, by: '', server: '', host: false, hostOpen: false, seen: false,
   },
 });
 export async function loadState() {
   const d = await chem.load(), base = DEFAULT(), old = d && d.v ? d : {};
-  Object.assign(S, base, old, { v: 2, set: { ...base.set, ...old.set } });
+  Object.assign(S, base, old, { v: 3, set: { ...base.set, ...old.set } });
+  if (old.v < 3) Object.assign(S.set, { vMusic: 1, musicDuck: false }); // vor 2.1 war Musik viel zu leise eingestellt
   for (const [id, u] of Object.entries(S.uploads)) if (typeof u === 'string') S.uploads[id] = { key: u, name: '' }; // Stand vor 2.0
   lib.builtin = await (await fetch('../assets/sounds/index.json')).json();
 }

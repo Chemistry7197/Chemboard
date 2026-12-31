@@ -35,7 +35,7 @@ export async function mic() {
 }
 export function levels() {
   const s = S.set;
-  engine.levels({ voice: s.vVoice, sounds: s.vSounds, monitor: s.vMon, self: s.self, muted: s.muted, music: s.musicOn ? s.vMusic : 0 });
+  engine.levels({ voice: s.vVoice, sounds: s.vSounds, monitor: s.vMon, self: s.self, muted: s.muted, music: s.musicOn ? s.vMusic : 0, musicSelf: s.musicSelf, musicEven: s.musicEven });
   engine.ducking = s.duck; engine.musicDuck = s.musicDuck; engine.even = s.even; engine.changed(); save();
 }
 
@@ -81,7 +81,8 @@ function connected(o, mixed) {
 }
 function missing() {
   return [h('p', {}, 'In Discord taucht Chemboard erst als Mikrofon auf, wenn Windows ein virtuelles Mikrofon hat. Auf diesem PC fehlt es noch. Sobald es da ist, verbindet sich Chemboard von selbst.'),
-    h('h3', {}, 'VB-CABLE (empfohlen)'), h('p', {}, 'Läuft auf Spendenbasis. Nur die Installation braucht einmal Admin-Rechte, Chemboard selbst nie.'),
+    h('h3', {}, 'Sofort und ohne Admin-Rechte: Bildschirmübertragung'), h('p', {}, 'In Discord auf „Bildschirm teilen“ gehen, das Chemboard-Fenster wählen und den Ton mit übertragen. Die anderen hören Sounds und, mit „Für Bildschirmübertragung“ im Tab Musik, auch deine Musik. Deine Stimme läuft normal ohne Effekt über Discord.'),
+    h('h3', {}, 'VB-CABLE (mit Stimmeffekten)'), h('p', {}, 'Läuft auf Spendenbasis. Nur die Installation braucht einmal Admin-Rechte, Chemboard selbst nie.'),
     h('ol', {}, h('li', {}, 'Seite öffnen und das ZIP für Windows herunterladen.'), h('li', {}, 'ZIP entpacken, dann Rechtsklick auf VBCABLE_Setup_x64 und „Als Administrator ausführen“.'), h('li', {}, 'Treiber installieren und den PC neu starten.')),
     h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => chem.help('cable') }, 'VB-CABLE öffnen')),
     h('h3', {}, 'Stereomix (ohne Installation)'), h('p', {}, 'Geht nur, wenn deine Soundkarte es anbietet und deine Kopfhörer per USB oder Bluetooth laufen.'),
