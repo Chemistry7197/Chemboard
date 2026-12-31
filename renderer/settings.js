@@ -3,6 +3,7 @@ import { VIRTUAL } from './audio.js';
 import { chem, $, h, put, ok, guard, toast, ctl, field, toggle, pick, askName, views, redraw, emit } from './ui.js';
 import { S, engine, save, all, lib } from './state.js';
 import { D, find, devices, mic, levels, setupDialog } from './devices.js';
+import { P, presence } from './presence.js';
 import { keyButton } from './keys.js';
 import { apply } from './voice.js';
 import { H, claim, isMod, resetCommunity, request } from './community.js';
@@ -53,6 +54,7 @@ views.settings = () => {
       s.host && s.hostOpen && H.host && h('p', { class: 'muted note copy' }, 'Adresse für andere: ' + (H.host.lan.join(' oder ') || 'kein Netzwerk gefunden'))),
     h('section', { class: 'card' }, h('h2', {}, 'App'),
       flag('Beim Schließen weiterlaufen', 'tray', v => chem.tray(v), 'Bleibt unten rechts neben der Uhr'),
+      flag('In Discord anzeigen', 'discord', () => { presence(); redraw('settings'); }, !s.discord ? 'Zeigt nur grob, was du machst' : P.on ? 'Verbunden. Zeigt nur grob, was du machst' : 'Wartet auf die Discord-App'),
       toggle('Mit Windows starten', app.autostart, guard(async v => { app.autostart = v; ok(await chem.autostart(v)); })),
       field('Sicherung', h('div', { class: 'chips' }, h('button', { onclick: backup }, 'Speichern'), h('button', { onclick: restore }, 'Einspielen')), 'Eigene Sounds, Boards, Tasten, Stimmen'),
       h('div', { class: 'row' }, h('button', { onclick: () => chem.openFolder() }, 'Ordner mit eigenen Sounds'), hidden > 0 && h('button', { onclick: () => { for (const o of Object.values(S.over)) delete o.hidden; save(); redraw('settings'); toast('Alle Sounds sind wieder da'); } }, `${hidden} ausgeblendete zurückholen`)),

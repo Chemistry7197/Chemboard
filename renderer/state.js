@@ -16,7 +16,7 @@ const DEFAULT = () => ({
   voice: { id: 'p:Normal', p: {}, on: false },
   set: {
     mic: null, out: null, mon: null, noise: true, auto: false, clear: false, gate: -60, duck: false, single: false, again: 'neu', even: true,
-    tray: false, muted: false, self: false, vVoice: 1, vMusic: 1, musicOn: true, musicDuck: false, musicEven: true, musicSelf: false, vSounds: .8, vMon: .7,
+    tray: false, muted: false, self: false, vVoice: 1, vMusic: 1, musicOn: true, musicDuck: false, musicEven: true, musicSelf: false, discord: true, vSounds: .8, vMon: .7,
     size: 112, sort: 'gruppe', keys: {}, by: '', server: '', host: false, hostOpen: false, seen: false,
   },
 });

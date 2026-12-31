@@ -11,6 +11,7 @@ Soundboard und Voice Changer für Windows. Keine Admin-Rechte, keine Paywall, ke
 - **Voice Changer:** 29 Stimmen, eigene Mischungen und eine Stimmprobe zum Ausprobieren
 - **Musik:** Ton aus Spotify oder einem anderen Programm mit ins Mikrofon geben, automatisch laut genug
 - **MyInstants:** direkt in der App suchen, abspielen und aufs Board legen
+- **Discord-Präsenz:** zeigt grob, was du machst, nie welchen Sound oder welche Stimme. Abschaltbar
 - **Community:** Sounds teilen und laden, neue Uploads werden vorher geprüft
 
 ![Die Stimmen mit den Reglern der Mischung](docs/voice.png)
@@ -36,6 +37,7 @@ npm run dist     # beide EXE-Dateien nach dist/ bauen
 |---|---|
 | `main.js`, `preload.js` | Fenster, globale Tasten, Dateien, Sicherung, Netzwerk |
 | `apps.js` | Findet laufende Programme für den Tab Musik |
+| `presence.js` | Verbindung zur Discord-App für die Präsenz |
 | `renderer/app.js` | Start und Zusammenspiel |
 | `renderer/state.js`, `ui.js` | Gespeicherter Zustand, Bausteine der Oberfläche |
 | `renderer/board.js`, `voice.js`, `music.js`, `web.js`, `community.js`, `settings.js`, `mixer.js` | Je ein Bereich |

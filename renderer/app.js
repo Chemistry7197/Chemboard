@@ -9,6 +9,7 @@ import { toggleMusic } from './music.js';
 import { D, devices, mic, levels, route, setupDialog } from './devices.js';
 import { toggleMute, meters } from './mixer.js';
 import { setHost } from './settings.js';
+import { initPresence } from './presence.js';
 
 const ACTIONS = { stop: () => engine.stopAll(), mute: toggleMute, voice: toggleVoice, music: toggleMusic };
 chem.onHotkey(a => { if (a.startsWith('s:')) play(a.slice(2)); else if (a.startsWith('v:')) voiceKey(a.slice(2)); else if (ACTIONS[a]) ACTIONS[a](); });
@@ -36,7 +37,7 @@ const ready = (async () => {
   await loadState(); await engine.init(); initBoard(); initWeb();
   emit('mixer'); go('board'); frame();
   Object.assign(D, await engine.devices()); await mic(); await devices(); levels(); apply();
-  await applyKeys(); chem.tray(S.set.tray); if (S.set.host) await setHost(true);
+  await applyKeys(); chem.tray(S.set.tray); initPresence(); if (S.set.host) await setHost(true);
   for (const s of all().filter(s => s.hotkey || s.fav)) load(s).catch(() => {}); // sofort bereit, wenn die Taste kommt
   if (!route() && !S.set.seen) setupDialog();
   return true;

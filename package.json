@@ -1,7 +1,7 @@
 {
   "name": "chemboard",
   "productName": "Chemboard",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Soundboard und Voice Changer ohne Admin-Rechte und ohne Paywall",
   "author": "Chemistry7197",
   "license": "UNLICENSED",
@@ -9,7 +9,7 @@
   "scripts": {
     "start": "electron .",
     "server": "node server/server.js",
-    "test": "node test/voice.test.js && node test/server.test.js && node test/apps.test.js",
+    "test": "node test/voice.test.js && node test/server.test.js && node test/apps.test.js && node test/presence.test.js",
     "dist": "electron-builder --win --x64"
   },
   "build": {
