@@ -1,0 +1,1010 @@
+[
+{
+"id": "s001",
+"name": "Applaus",
+"cat": "Reaktion",
+"dur": 4.7
+},
+{
+"id": "s002",
+"name": "Applaus kurz",
+"cat": "Reaktion",
+"dur": 2.18
+},
+{
+"id": "s003",
+"name": "Einer klatscht",
+"cat": "Reaktion",
+"dur": 3.42
+},
+{
+"id": "s004",
+"name": "Jubel",
+"cat": "Reaktion",
+"dur": 3.52
+},
+{
+"id": "s005",
+"name": "Buh-Rufe",
+"cat": "Reaktion",
+"dur": 3.24
+},
+{
+"id": "s006",
+"name": "Ooooh",
+"cat": "Reaktion",
+"dur": 2.71
+},
+{
+"id": "s007",
+"name": "Aaaw",
+"cat": "Reaktion",
+"dur": 2.73
+},
+{
+"id": "s008",
+"name": "Richtig",
+"cat": "Reaktion",
+"dur": 1.02
+},
+{
+"id": "s009",
+"name": "Falsch",
+"cat": "Reaktion",
+"dur": 0.8
+},
+{
+"id": "s010",
+"name": "Buzzer",
+"cat": "Reaktion",
+"dur": 1.1
+},
+{
+"id": "s011",
+"name": "Trauriges Horn",
+"cat": "Reaktion",
+"dur": 3.31
+},
+{
+"id": "s012",
+"name": "Grillen",
+"cat": "Reaktion",
+"dur": 2.78
+},
+{
+"id": "s013",
+"name": "Schallplatte stoppt",
+"cat": "Reaktion",
+"dur": 0.7
+},
+{
+"id": "s014",
+"name": "Pfiff",
+"cat": "Reaktion",
+"dur": 1.79
+},
+{
+"id": "s015",
+"name": "Räuspern",
+"cat": "Reaktion",
+"dur": 0.65
+},
+{
+"id": "s131",
+"name": "Tada",
+"cat": "Reaktion",
+"dur": 2.35
+},
+{
+"id": "s132",
+"name": "Engelschor",
+"cat": "Reaktion",
+"dur": 5.23
+},
+{
+"id": "s133",
+"name": "Zeit läuft",
+"cat": "Reaktion",
+"dur": 5.2
+},
+{
+"id": "s134",
+"name": "Quizfrage",
+"cat": "Reaktion",
+"dur": 4.58
+},
+{
+"id": "s135",
+"name": "Raunen",
+"cat": "Reaktion",
+"dur": 3.23
+},
+{
+"id": "s016",
+"name": "Ba dum tss",
+"cat": "Comedy",
+"dur": 2.06
+},
+{
+"id": "s017",
+"name": "Furz lang",
+"cat": "Comedy",
+"dur": 1.3
+},
+{
+"id": "s018",
+"name": "Furz kurz",
+"cat": "Comedy",
+"dur": 0.3
+},
+{
+"id": "s019",
+"name": "Furz mit Hall",
+"cat": "Comedy",
+"dur": 3.89
+},
+{
+"id": "s020",
+"name": "Rülpser",
+"cat": "Comedy",
+"dur": 0.9
+},
+{
+"id": "s021",
+"name": "Boing",
+"cat": "Comedy",
+"dur": 1.0
+},
+{
+"id": "s022",
+"name": "Quietsche-Ente",
+"cat": "Comedy",
+"dur": 0.44
+},
+{
+"id": "s023",
+"name": "Clownshupe",
+"cat": "Comedy",
+"dur": 0.52
+},
+{
+"id": "s024",
+"name": "Ausrutscher",
+"cat": "Comedy",
+"dur": 0.85
+},
+{
+"id": "s025",
+"name": "Schleichen",
+"cat": "Comedy",
+"dur": 2.32
+},
+{
+"id": "s026",
+"name": "Plopp",
+"cat": "Comedy",
+"dur": 0.09
+},
+{
+"id": "s027",
+"name": "Slide-Flöte hoch",
+"cat": "Comedy",
+"dur": 0.8
+},
+{
+"id": "s028",
+"name": "Slide-Flöte runter",
+"cat": "Comedy",
+"dur": 0.9
+},
+{
+"id": "s029",
+"name": "Backpfeife",
+"cat": "Comedy",
+"dur": 0.37
+},
+{
+"id": "s030",
+"name": "Chipmunk-Gelächter",
+"cat": "Comedy",
+"dur": 1.39
+},
+{
+"id": "s031",
+"name": "Wirbel mit Becken",
+"cat": "Comedy",
+"dur": 3.5
+},
+{
+"id": "s136",
+"name": "Kazoo",
+"cat": "Comedy",
+"dur": 1.9
+},
+{
+"id": "s137",
+"name": "Maultrommel",
+"cat": "Comedy",
+"dur": 1.74
+},
+{
+"id": "s138",
+"name": "Fahrradklingel",
+"cat": "Comedy",
+"dur": 1.01
+},
+{
+"id": "s139",
+"name": "Autounfall",
+"cat": "Comedy",
+"dur": 2.46
+},
+{
+"id": "s140",
+"name": "Gummihuhn",
+"cat": "Comedy",
+"dur": 1.5
+},
+{
+"id": "s032",
+"name": "Airhorn",
+"cat": "Alarm",
+"dur": 2.26
+},
+{
+"id": "s033",
+"name": "Airhorn kurz",
+"cat": "Alarm",
+"dur": 1.03
+},
+{
+"id": "s034",
+"name": "Martinshorn",
+"cat": "Alarm",
+"dur": 3.0
+},
+{
+"id": "s035",
+"name": "US-Sirene",
+"cat": "Alarm",
+"dur": 4.0
+},
+{
+"id": "s036",
+"name": "Sirene schnell",
+"cat": "Alarm",
+"dur": 2.5
+},
+{
+"id": "s037",
+"name": "Luftalarm",
+"cat": "Alarm",
+"dur": 7.51
+},
+{
+"id": "s038",
+"name": "Wecker",
+"cat": "Alarm",
+"dur": 1.86
+},
+{
+"id": "s039",
+"name": "Klingelwecker",
+"cat": "Alarm",
+"dur": 1.93
+},
+{
+"id": "s040",
+"name": "Roter Alarm",
+"cat": "Alarm",
+"dur": 3.0
+},
+{
+"id": "s041",
+"name": "Countdown",
+"cat": "Alarm",
+"dur": 3.6
+},
+{
+"id": "s042",
+"name": "Lkw rückwärts",
+"cat": "Alarm",
+"dur": 3.15
+},
+{
+"id": "s043",
+"name": "Schulklingel",
+"cat": "Alarm",
+"dur": 2.16
+},
+{
+"id": "s044",
+"name": "Nebelhorn",
+"cat": "Alarm",
+"dur": 4.93
+},
+{
+"id": "s045",
+"name": "Zugpfeife",
+"cat": "Alarm",
+"dur": 3.61
+},
+{
+"id": "s141",
+"name": "Eieruhr",
+"cat": "Alarm",
+"dur": 2.36
+},
+{
+"id": "s142",
+"name": "Feueralarm",
+"cat": "Alarm",
+"dur": 2.9
+},
+{
+"id": "s046",
+"name": "Münze",
+"cat": "Game",
+"dur": 0.58
+},
+{
+"id": "s047",
+"name": "Level geschafft",
+"cat": "Game",
+"dur": 1.08
+},
+{
+"id": "s048",
+"name": "Game over",
+"cat": "Game",
+"dur": 2.08
+},
+{
+"id": "s049",
+"name": "Sprung",
+"cat": "Game",
+"dur": 0.22
+},
+{
+"id": "s050",
+"name": "Power-up",
+"cat": "Game",
+"dur": 0.75
+},
+{
+"id": "s051",
+"name": "Treffer",
+"cat": "Game",
+"dur": 0.3
+},
+{
+"id": "s052",
+"name": "Pixel-Explosion",
+"cat": "Game",
+"dur": 1.0
+},
+{
+"id": "s053",
+"name": "Laser",
+"cat": "Game",
+"dur": 0.35
+},
+{
+"id": "s054",
+"name": "Laser-Salve",
+"cat": "Game",
+"dur": 0.78
+},
+{
+"id": "s055",
+"name": "Leben verloren",
+"cat": "Game",
+"dur": 0.63
+},
+{
+"id": "s056",
+"name": "Heilung",
+"cat": "Game",
+"dur": 1.73
+},
+{
+"id": "s057",
+"name": "Erfolg freigeschaltet",
+"cat": "Game",
+"dur": 1.73
+},
+{
+"id": "s058",
+"name": "Doppelkill",
+"cat": "Game",
+"dur": 1.08
+},
+{
+"id": "s059",
+"name": "Schatztruhe",
+"cat": "Game",
+"dur": 2.34
+},
+{
+"id": "s060",
+"name": "Nachladen",
+"cat": "Game",
+"dur": 0.75
+},
+{
+"id": "s061",
+"name": "Menü-Klick",
+"cat": "Game",
+"dur": 0.06
+},
+{
+"id": "s143",
+"name": "Boss erscheint",
+"cat": "Game",
+"dur": 4.42
+},
+{
+"id": "s144",
+"name": "Respawn",
+"cat": "Game",
+"dur": 1.65
+},
+{
+"id": "s145",
+"name": "Schild voll",
+"cat": "Game",
+"dur": 1.89
+},
+{
+"id": "s146",
+"name": "Kopftreffer",
+"cat": "Game",
+"dur": 0.42
+},
+{
+"id": "s147",
+"name": "Serie",
+"cat": "Game",
+"dur": 0.53
+},
+{
+"id": "s062",
+"name": "Teleport",
+"cat": "Sci-Fi",
+"dur": 2.24
+},
+{
+"id": "s063",
+"name": "Ufo",
+"cat": "Sci-Fi",
+"dur": 3.0
+},
+{
+"id": "s064",
+"name": "Kraftfeld",
+"cat": "Sci-Fi",
+"dur": 2.0
+},
+{
+"id": "s065",
+"name": "Roboter plappert",
+"cat": "Sci-Fi",
+"dur": 1.35
+},
+{
+"id": "s066",
+"name": "Computer rechnet",
+"cat": "Sci-Fi",
+"dur": 1.67
+},
+{
+"id": "s067",
+"name": "Warp-Sprung",
+"cat": "Sci-Fi",
+"dur": 3.52
+},
+{
+"id": "s068",
+"name": "Triebwerk",
+"cat": "Sci-Fi",
+"dur": 2.98
+},
+{
+"id": "s069",
+"name": "Zugriff verweigert",
+"cat": "Sci-Fi",
+"dur": 0.63
+},
+{
+"id": "s070",
+"name": "Schiebetür",
+"cat": "Sci-Fi",
+"dur": 0.56
+},
+{
+"id": "s071",
+"name": "Energie leer",
+"cat": "Sci-Fi",
+"dur": 1.8
+},
+{
+"id": "s072",
+"name": "Blubbern",
+"cat": "Labor",
+"dur": 2.53
+},
+{
+"id": "s073",
+"name": "Reagenzglas",
+"cat": "Labor",
+"dur": 1.16
+},
+{
+"id": "s074",
+"name": "Glas zerbricht",
+"cat": "Labor",
+"dur": 0.72
+},
+{
+"id": "s075",
+"name": "Zischen",
+"cat": "Labor",
+"dur": 1.6
+},
+{
+"id": "s076",
+"name": "Explosion",
+"cat": "Labor",
+"dur": 2.79
+},
+{
+"id": "s077",
+"name": "Verpuffung",
+"cat": "Labor",
+"dur": 0.65
+},
+{
+"id": "s078",
+"name": "Stromschlag",
+"cat": "Labor",
+"dur": 1.0
+},
+{
+"id": "s079",
+"name": "Geigerzähler",
+"cat": "Labor",
+"dur": 2.69
+},
+{
+"id": "s080",
+"name": "Zentrifuge",
+"cat": "Labor",
+"dur": 3.0
+},
+{
+"id": "s081",
+"name": "Tropfen",
+"cat": "Labor",
+"dur": 2.91
+},
+{
+"id": "s082",
+"name": "Streichholz",
+"cat": "Labor",
+"dur": 1.24
+},
+{
+"id": "s148",
+"name": "Dampf ablassen",
+"cat": "Labor",
+"dur": 2.2
+},
+{
+"id": "s149",
+"name": "Metallschlag",
+"cat": "Labor",
+"dur": 2.1
+},
+{
+"id": "s083",
+"name": "Donner",
+"cat": "Natur",
+"dur": 3.74
+},
+{
+"id": "s084",
+"name": "Regen",
+"cat": "Natur",
+"dur": 3.98
+},
+{
+"id": "s085",
+"name": "Wind",
+"cat": "Natur",
+"dur": 3.98
+},
+{
+"id": "s086",
+"name": "Hund",
+"cat": "Natur",
+"dur": 0.5
+},
+{
+"id": "s087",
+"name": "Katze",
+"cat": "Natur",
+"dur": 0.9
+},
+{
+"id": "s088",
+"name": "Kuh",
+"cat": "Natur",
+"dur": 1.69
+},
+{
+"id": "s089",
+"name": "Schaf",
+"cat": "Natur",
+"dur": 1.1
+},
+{
+"id": "s090",
+"name": "Hahn",
+"cat": "Natur",
+"dur": 1.46
+},
+{
+"id": "s091",
+"name": "Frosch",
+"cat": "Natur",
+"dur": 0.73
+},
+{
+"id": "s092",
+"name": "Vogel",
+"cat": "Natur",
+"dur": 1.46
+},
+{
+"id": "s093",
+"name": "Biene",
+"cat": "Natur",
+"dur": 2.39
+},
+{
+"id": "s094",
+"name": "Eule",
+"cat": "Natur",
+"dur": 2.72
+},
+{
+"id": "s150",
+"name": "Meer",
+"cat": "Natur",
+"dur": 4.88
+},
+{
+"id": "s151",
+"name": "Kuckuck",
+"cat": "Natur",
+"dur": 3.21
+},
+{
+"id": "s152",
+"name": "Specht",
+"cat": "Natur",
+"dur": 1.69
+},
+{
+"id": "s153",
+"name": "Elefant",
+"cat": "Natur",
+"dur": 2.27
+},
+{
+"id": "s154",
+"name": "Schwein",
+"cat": "Natur",
+"dur": 0.86
+},
+{
+"id": "s155",
+"name": "Huhn",
+"cat": "Natur",
+"dur": 0.84
+},
+{
+"id": "s095",
+"name": "Schockmoment",
+"cat": "Horror",
+"dur": 2.71
+},
+{
+"id": "s096",
+"name": "Herzschlag",
+"cat": "Horror",
+"dur": 3.24
+},
+{
+"id": "s097",
+"name": "Knarrende Tür",
+"cat": "Horror",
+"dur": 2.0
+},
+{
+"id": "s098",
+"name": "Geist",
+"cat": "Horror",
+"dur": 5.03
+},
+{
+"id": "s099",
+"name": "Monster",
+"cat": "Horror",
+"dur": 3.03
+},
+{
+"id": "s100",
+"name": "Dunkler Drone",
+"cat": "Horror",
+"dur": 4.47
+},
+{
+"id": "s101",
+"name": "Messer",
+"cat": "Horror",
+"dur": 0.9
+},
+{
+"id": "s102",
+"name": "Spieluhr",
+"cat": "Horror",
+"dur": 3.56
+},
+{
+"id": "s103",
+"name": "Glockenschlag",
+"cat": "Horror",
+"dur": 5.62
+},
+{
+"id": "s104",
+"name": "Böses Lachen",
+"cat": "Horror",
+"dur": 3.53
+},
+{
+"id": "s156",
+"name": "Schritte",
+"cat": "Horror",
+"dur": 4.91
+},
+{
+"id": "s157",
+"name": "Spannung steigt",
+"cat": "Horror",
+"dur": 3.93
+},
+{
+"id": "s158",
+"name": "Flüsternde Stimmen",
+"cat": "Horror",
+"dur": 4.73
+},
+{
+"id": "s105",
+"name": "Trommelwirbel",
+"cat": "Musik",
+"dur": 2.77
+},
+{
+"id": "s106",
+"name": "Tusch",
+"cat": "Musik",
+"dur": 2.37
+},
+{
+"id": "s107",
+"name": "Fanfare",
+"cat": "Musik",
+"dur": 2.93
+},
+{
+"id": "s108",
+"name": "Becken",
+"cat": "Musik",
+"dur": 2.2
+},
+{
+"id": "s109",
+"name": "Gong",
+"cat": "Musik",
+"dur": 3.89
+},
+{
+"id": "s110",
+"name": "Harfe",
+"cat": "Musik",
+"dur": 2.02
+},
+{
+"id": "s111",
+"name": "Dramatischer Dreiklang",
+"cat": "Musik",
+"dur": 4.47
+},
+{
+"id": "s112",
+"name": "Lo-Fi-Beat",
+"cat": "Musik",
+"dur": 2.66
+},
+{
+"id": "s113",
+"name": "Techno-Loop",
+"cat": "Musik",
+"dur": 1.82
+},
+{
+"id": "s114",
+"name": "Bass-Drop",
+"cat": "Musik",
+"dur": 3.33
+},
+{
+"id": "s115",
+"name": "Gitarre",
+"cat": "Musik",
+"dur": 2.52
+},
+{
+"id": "s116",
+"name": "Orgel",
+"cat": "Musik",
+"dur": 4.24
+},
+{
+"id": "s159",
+"name": "Trap-Beat",
+"cat": "Musik",
+"dur": 2.9
+},
+{
+"id": "s160",
+"name": "8-Bit-Melodie",
+"cat": "Musik",
+"dur": 2.08
+},
+{
+"id": "s161",
+"name": "Jazz-Ende",
+"cat": "Musik",
+"dur": 2.77
+},
+{
+"id": "s162",
+"name": "Countdown-Drop",
+"cat": "Musik",
+"dur": 3.2
+},
+{
+"id": "s117",
+"name": "Türklingel",
+"cat": "Alltag",
+"dur": 2.1
+},
+{
+"id": "s118",
+"name": "Anklopfen",
+"cat": "Alltag",
+"dur": 0.76
+},
+{
+"id": "s119",
+"name": "Telefon",
+"cat": "Alltag",
+"dur": 1.87
+},
+{
+"id": "s120",
+"name": "Kasse",
+"cat": "Alltag",
+"dur": 1.48
+},
+{
+"id": "s121",
+"name": "Tastatur",
+"cat": "Alltag",
+"dur": 1.71
+},
+{
+"id": "s122",
+"name": "Kameraauslöser",
+"cat": "Alltag",
+"dur": 0.16
+},
+{
+"id": "s123",
+"name": "Reißverschluss",
+"cat": "Alltag",
+"dur": 0.6
+},
+{
+"id": "s124",
+"name": "Autohupe",
+"cat": "Alltag",
+"dur": 1.0
+},
+{
+"id": "s125",
+"name": "Motor startet",
+"cat": "Alltag",
+"dur": 2.75
+},
+{
+"id": "s126",
+"name": "Staubsauger",
+"cat": "Alltag",
+"dur": 2.5
+},
+{
+"id": "s127",
+"name": "Sektkorken",
+"cat": "Alltag",
+"dur": 1.15
+},
+{
+"id": "s128",
+"name": "Mikrowelle fertig",
+"cat": "Alltag",
+"dur": 1.8
+},
+{
+"id": "s129",
+"name": "Benachrichtigung",
+"cat": "Alltag",
+"dur": 0.8
+},
+{
+"id": "s130",
+"name": "Zensur-Piep",
+"cat": "Alltag",
+"dur": 1.0
+},
+{
+"id": "s163",
+"name": "Uhr tickt",
+"cat": "Alltag",
+"dur": 3.55
+},
+{
+"id": "s164",
+"name": "Klospülung",
+"cat": "Alltag",
+"dur": 3.89
+},
+{
+"id": "s165",
+"name": "Dose öffnen",
+"cat": "Alltag",
+"dur": 0.71
+},
+{
+"id": "s166",
+"name": "Schreibmaschine",
+"cat": "Alltag",
+"dur": 2.66
+},
+{
+"id": "s167",
+"name": "Drucker",
+"cat": "Alltag",
+"dur": 2.32
+},
+{
+"id": "s168",
+"name": "Handy vibriert",
+"cat": "Alltag",
+"dur": 2.0
+}
+]

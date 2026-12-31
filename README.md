@@ -1,0 +1,64 @@
+# Chemboard
+
+Soundboard und Voice Changer für Windows. Keine Admin-Rechte, keine Paywall, kein Konto.
+
+**[Neueste Version herunterladen](https://github.com/Chemistry7197/Chemboard/releases/latest)**
+
+![Das Soundboard mit farbigen Knöpfen nach Gruppen](docs/board.png)
+
+## Was es kann
+- **Soundboard:** 168 Sounds, eigene Boards, Tasten, die auch im Spiel gehen, Zuschneiden, Tempo, Aufnehmen
+- **Voice Changer:** 29 Stimmen, eigene Mischungen und eine Stimmprobe zum Ausprobieren
+- **Musik:** Ton aus Spotify oder einem anderen Programm mit ins Mikrofon geben
+- **MyInstants:** direkt in der App suchen, abspielen und aufs Board legen
+- **Community:** Sounds teilen und laden, neue Uploads werden vorher geprüft
+
+![Die Stimmen mit den Reglern der Mischung](docs/voice.png)
+
+## Starten
+- `Chemboard-Setup.exe` installiert Chemboard für dein Benutzerkonto, ohne Admin-Rechte. Startet schneller.
+- `Chemboard.exe` läuft ohne Installation.
+
+Beide nutzen dieselben Daten in `%APPDATA%\Chemboard`. Die Dateien sind nicht signiert, deshalb kann Windows beim ersten Start warnen.
+
+**Damit andere dich hören,** braucht Windows ein virtuelles Mikrofon, zum Beispiel [VB-CABLE](https://vb-audio.com/Cable/). Dessen Installation braucht einmal Admin-Rechte. Chemboard erkennt es und zeigt dir, was du in Discord auswählen musst.
+
+## Aus dem Quellcode
+```
+npm install
+npm start        # App starten
+npm test         # Ton, Server und Programmliste prüfen
+npm run dist     # beide EXE-Dateien nach dist/ bauen
+```
+
+## Aufbau
+| Datei | Aufgabe |
+|---|---|
+| `main.js`, `preload.js` | Fenster, globale Tasten, Dateien, Sicherung, Netzwerk |
+| `apps.js` | Findet laufende Programme für den Tab Musik |
+| `renderer/app.js` | Start und Zusammenspiel |
+| `renderer/state.js`, `ui.js` | Gespeicherter Zustand, Bausteine der Oberfläche |
+| `renderer/board.js`, `voice.js`, `music.js`, `web.js`, `community.js`, `settings.js`, `mixer.js` | Je ein Bereich |
+| `renderer/devices.js`, `keys.js` | Audiogeräte und Einrichtung, Tasten |
+| `renderer/audio.js` | Audiowege, Lautstärke-Angleichung, Stimmkette |
+| `renderer/voice-processor.js`, `limiter.js` | Echtzeit-Stimme und Limiter |
+| `cloud/` | Community bei Supabase: `schema.sql` und Edge Function `community.ts` |
+| `server/server.js` | Community-Server für den eigenen PC oder eigenen Host |
+
+## Community
+Die App nutzt die Chemboard-Community bei Supabase. Neue Uploads sind erst nach Freigabe sichtbar.
+Moderator wird man mit einem Einmal-Code (Einstellungen > Community). Einen neuen Code anlegen, im SQL-Editor von Supabase:
+```sql
+insert into community.claims values (encode(sha256('MEINCODE123'::bytea), 'hex'), now() + interval '1 day');
+```
+Code nur aus Großbuchstaben und Ziffern, möglichst lang. Er gilt einmal.
+
+Eigener Server mit Node 18+:
+```
+ADMIN_TOKEN=langes-geheimnis PORT=8080 DATA_DIR=/pfad/daten node server/server.js
+```
+`TRUST_PROXY=1` nur hinter einem eigenen Reverse-Proxy setzen, für den Betrieb im Internet HTTPS davorschalten.
+
+MyInstants ist ein fremder Dienst; Chemboard gehört nicht dazu. Die mitgelieferten Sounds sind synthetisch erzeugt (`tools/make_sounds.py`).
+
+Die Schrift Baloo 2 steht unter der SIL Open Font License (`assets/fonts/OFL.txt`).

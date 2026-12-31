@@ -1,0 +1,65 @@
+{
+  "name": "chemboard",
+  "productName": "Chemboard",
+  "version": "2.0.0",
+  "description": "Soundboard und Voice Changer ohne Admin-Rechte und ohne Paywall",
+  "author": "Chemistry7197",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "server": "node server/server.js",
+    "test": "node test/voice.test.js && node test/server.test.js && node test/apps.test.js",
+    "dist": "electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "app.chemboard.desktop",
+    "files": [
+      "*.js",
+      "server/server.js",
+      "renderer/**",
+      "assets/**"
+    ],
+    "electronLanguages": [
+      "de",
+      "en-US"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "assets/icon.png",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "portable": {
+      "artifactName": "Chemboard.exe",
+      "requestExecutionLevel": "user"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Chemboard-Setup.exe",
+      "shortcutName": "Chemboard",
+      "createDesktopShortcut": true,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "differentialPackage": false
+    },
+    "publish": null
+  },
+  "devDependencies": {
+    "@fontsource/baloo-2": "^6.0.1",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
+  },
+  "private": true,
+  "homepage": "https://github.com/Chemistry7197/Chemboard",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Chemistry7197/Chemboard.git"
+  }
+}

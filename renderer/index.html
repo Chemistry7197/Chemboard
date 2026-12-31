@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Chemboard</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+  <div class="brand"><b>Ch</b><span>Chemboard</span></div>
+  <nav role="tablist" aria-label="Bereiche">
+    <button role="tab" data-view="board">Board</button>
+    <button role="tab" data-view="voice">Stimme</button>
+    <button role="tab" data-view="music">Musik</button>
+    <button role="tab" data-view="web">MyInstants</button>
+    <button role="tab" data-view="community">Community</button>
+    <button role="tab" data-view="settings">Einstellungen</button>
+  </nav>
+</header>
+<main>
+  <section id="board" class="view">
+    <div class="bar">
+      <input id="q" type="search" placeholder="Sound suchen" aria-label="Sound suchen">
+      <select id="sort"></select>
+      <label class="size"><span>Größe</span><input id="size" type="range"></label>
+      <span class="grow"></span>
+      <button id="rec">Aufnehmen</button>
+      <button id="add" class="primary">Sounds hinzufügen</button>
+      <input id="file" type="file" accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a,.webm,.opus" multiple hidden>
+    </div>
+    <div id="boards" class="chips"></div>
+    <div id="legend" class="legend"></div>
+    <div id="grid" class="grid"></div>
+  </section>
+  <section id="voice" class="view"></section>
+  <section id="music" class="view"></section>
+  <section id="web" class="view">
+    <div class="bar">
+      <button id="wback" disabled>Zurück</button><button id="whome">Startseite</button>
+      <input id="wq" type="search" placeholder="MyInstants durchsuchen" aria-label="MyInstants durchsuchen">
+      <span id="wnow" class="grow muted">Ein Klick spielt den Sound über Chemboard.</span>
+      <label class="agree"><input id="wme" type="checkbox"><span>Nur für mich</span></label>
+      <button id="wadd" class="primary" disabled>Aufs Board legen</button>
+    </div>
+    <div id="wslot"><p id="wmsg" class="muted">MyInstants wird geladen …</p></div>
+  </section>
+  <section id="community" class="view"></section>
+  <section id="settings" class="view"></section>
+</main>
+<footer id="mixer"></footer>
+<div id="menu" role="menu" hidden></div>
+<div id="drop" hidden><p>Loslassen, um die Sounds aufs Board zu legen</p></div>
+<div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<script type="module" src="app.js"></script>
+</body></html>
