@@ -166,5 +166,9 @@ input.grip[type=range]::-webkit-slider-thumb{pointer-events:auto;width:18px;heig
 #toast:not(.on) button{pointer-events:none}
 #toast.bad{background:var(--red)}
 ::-webkit-scrollbar{width:11px}::-webkit-scrollbar-thumb{background:var(--line)}
+details{border-top:1px solid var(--line);padding:10px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-size:18px;font-weight:600;padding:2px 0}
+details[open] summary{margin-bottom:6px;color:var(--sun)}
 @media(max-width:1100px){#mixer{gap:16px}.voicewrap{grid-template-columns:minmax(0,1fr) 300px;gap:20px}.mix{min-width:70px}nav button{padding:0 11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

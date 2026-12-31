@@ -21,7 +21,7 @@ Soundboard und Voice Changer für Windows. Keine Admin-Rechte, keine Paywall, ke
 
 Beide nutzen dieselben Daten in `%APPDATA%\Chemboard`. Die Dateien sind nicht signiert, deshalb kann Windows beim ersten Start warnen.
 
-**Damit andere dich hören,** braucht Windows ein virtuelles Mikrofon, zum Beispiel [VB-CABLE](https://vb-audio.com/Cable/). Dessen Installation braucht einmal Admin-Rechte. Chemboard erkennt es und zeigt dir, was du in Discord auswählen musst. Ohne Admin-Rechte kannst du in Discord das Chemboard-Fenster mit Ton teilen, dann hören die anderen Sounds und Musik.
+**Damit andere dich hören,** braucht Windows ein virtuelles Mikrofon, zum Beispiel SteelSeries Sonar oder [VB-CABLE](https://vb-audio.com/Cable/). Die Installation von VB-CABLE braucht einmal Admin-Rechte. Chemboard erkennt es und zeigt dir, was du in Discord auswählen musst. Ohne Admin-Rechte kannst du in Discord das Chemboard-Fenster mit Ton teilen, dann hören die anderen Sounds und Musik.
 
 ## Aus dem Quellcode
 ```

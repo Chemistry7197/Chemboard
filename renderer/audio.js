@@ -1,7 +1,7 @@
 // Zwei getrennte Wege: "out" geht ans virtuelle Mikrofon, "mon" auf die eigenen Kopfhörer.
-export const VIRTUAL = /cable input|cable-[a-d] input|cable in |voicemeeter.*input|steam streaming microphone|virtual audio cable|line 1 \(virtual|wave link|sonar.*(mic|chat)|vb-audio/i;
+export const VIRTUAL = /cable input|cable-[a-d] input|cable in |voicemeeter.*input|steam streaming microphone|virtual audio cable|line 1 \(virtual|wave link|vb-audio/i;
 // Eingänge, die nur zurückspielen, was am PC läuft: nie als eigenes Mikrofon verwenden (Rückkopplung)
-export const LOOP_IN = /cable output|cable-[a-d] output|voicemeeter out|steam streaming microphone|stereo ?mix|what u hear/i;
+export const LOOP_IN = /cable output|cable-[a-d] output|voicemeeter out|steam streaming microphone|stereo ?mix|what u hear|sonar.*stream/i;
 export const STEREOMIX = /stereo ?mix|what u hear/i;
 export const VOICE0 = {
   pitch: 0, formant: 0, robot: 0, whisper: 0, tune: 0, vibrato: 0, vibRate: 5, ring: 0, ringHz: 60, crush: 0, drive: 0,
