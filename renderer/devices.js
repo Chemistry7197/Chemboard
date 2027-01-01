@@ -1,6 +1,6 @@
 // Mikrofon, Kopfhörer und der Weg zu den anderen (virtuelles Mikrofon)
 import { VIRTUAL, LOOP_IN, STEREOMIX } from './audio.js';
-import { chem, h, ok, guard, toast, dialog, dialogOpen, whenClosed, closeBtn, emit, redraw } from './ui.js';
+import { chem, h, ok, guard, toast, dialog, dialogOpen, whenClosed, closeBtn, closeDialog, emit, redraw } from './ui.js';
 import { S, engine, save } from './state.js';
 
 export const D = { ins: [], outs: [], micError: '' };
@@ -20,8 +20,8 @@ export const devices = guard(async () => {
   if (s.cable) { const c = real(D.outs).find(d => /cable input/i.test(d.label)); if (c) { s.out = { id: c.deviceId, label: c.label }; s.cable = false; save(); } }
   let o = find(D.outs, s.out);
   // „had“: Auswahl wurde getroffen, obwohl ein virtuelles Mikro da war, also absichtlich. Sonst hat das virtuelle Vorrang.
-  if (!(s.out && (s.out.had || s.out.mic || /sonar/i.test(s.out.label))) && !(o && VIRTUAL.test(o.label))) {
-    const v = D.outs.find(d => VIRTUAL.test(d.label)); if (v) { o = v; s.out = { id: v.deviceId, label: v.label }; }
+  if (!(s.out && (s.out.had || s.out.mic || /sonar/i.test(s.out.label))) && !(o && VIRTUAL.test(o.label) && !STEAM.test(o.label))) {
+    const v = real(D.outs).find(d => CABLE.test(d.label)) || real(D.outs).find(d => VIRTUAL.test(d.label) && !STEAM.test(d.label)) || real(D.outs).find(d => VIRTUAL.test(d.label)); if (v) { o = v; s.out = { id: v.deviceId, label: v.label }; }
   }
   engine.outDev = o || null; await engine.setOut(o && o.deviceId);
   let m = find(D.outs, s.mon); const std = D.outs.find(x => x.deviceId === 'default');
@@ -82,7 +82,9 @@ const useSonar = guard(async () => {
   const m = find(D.ins, S.set.mic); if (m && LOOP_IN.test(m.label)) S.set.mic = null;
   save(); await devices(); await mic(); setupDialog(); toast('Sonar funktioniert: Der Prüfton ist angekommen');
 });
-export const hasCable = () => D.outs.some(d => VIRTUAL.test(d.label));
+// Nur VB-CABLE selbst zählt. Das „Steam Streaming Microphone“ bringt Steam oft mit, es ersetzt kein eigenes Mikrofon.
+const CABLE = /cable input/i, STEAM = /steam streaming/i;
+export const hasCable = () => D.outs.some(d => CABLE.test(d.label));
 const hijacked = () => { const d = D.outs.find(x => x.deviceId === 'default'); return d && VIRTUAL.test(d.label); };
 const STEPS = { laden: 'VB-CABLE wird von VB-Audio geladen', pruefen: 'Signatur wird geprüft', erlaubnis: 'Windows fragt dich um Erlaubnis', installieren: 'Treiber wird installiert', suchen: 'Chemboard sucht das neue Mikrofon' };
 let stepList = null;
@@ -102,6 +104,14 @@ export async function installCable(show = false) {
   if (!S.set.cable) { await mic(); setupDialog(); redraw('settings'); return toast('Virtuelles Mikrofon eingerichtet'); }
   dialog(h('h2', {}, 'Starte jetzt deinen PC neu'), h('p', {}, 'Windows zeigt das neue Mikrofon noch nicht an, das klappt meist erst nach einem Neustart.'),
     h('p', {}, 'Öffne danach Chemboard, es verbindet sich von selbst. Wähle in Discord als Eingabegerät „CABLE Output“.'), h('div', { class: 'row' }, closeBtn()));
+}
+// Im Setup „Ja“ gewählt: immer sichtbar reagieren. Der Klick hier sorgt dafür, dass die Windows-Abfrage vorn aufgeht.
+export function cableWanted() {
+  if (hasCable()) {
+    S.set.cable = true; devices().then(mic).then(() => { setupDialog(); toast('VB-CABLE ist auf diesem PC schon installiert und jetzt verbunden'); }); return;
+  }
+  dialog(h('h2', {}, 'Jetzt dein Mikrofon einrichten'), h('p', {}, 'Du hast im Setup „Ja“ gewählt. Klick auf den Knopf, dann fragt Windows nach deinen Admin-Rechten.'),
+    h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => installCable() }, 'Mikrofon einrichten'), h('button', { onclick: () => { S.set.seen = true; save(); closeDialog(); } }, 'Später')), credit());
 }
 // Nach dem Neustart immer noch kein Mikrofon: einmal nachfragen
 export function cableMissing() {

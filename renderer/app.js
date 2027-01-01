@@ -6,7 +6,7 @@ import { initBoard, importFiles } from './board.js';
 import { apply, toggleVoice, voiceKey, endProbe } from './voice.js';
 import { initWeb } from './web.js';
 import { toggleMusic } from './music.js';
-import { D, devices, mic, levels, route, setupDialog, installCable, hasCable, cableMissing } from './devices.js';
+import { D, devices, mic, levels, route, setupDialog, cableWanted, cableMissing } from './devices.js';
 import { toggleMute, meters } from './mixer.js';
 import { setHost } from './settings.js';
 import { initPresence } from './presence.js';
@@ -39,11 +39,11 @@ engine.addEventListener('change', () => { if (nav.now === 'community') $$('#comm
 const ready = (async () => {
   await loadState(); await engine.init(); initBoard(); initWeb();
   emit('mixer'); go('board'); frame();
-  Object.assign(D, await engine.devices()); await mic(); await devices(); levels(); apply();
+  Object.assign(D, await engine.devices()); const wanted = await chem.cable.wanted() === true; if (wanted) cableWanted(); // vor allem anderen, damit nichts die Einrichtung aufhält
+  await mic(); await devices(); levels(); apply();
   S.set.keysOff = false; await applyKeys(); chem.tray(S.set.tray); initPresence(); if (S.set.host) await setHost(true);
   for (const s of all().filter(s => s.hotkey || s.fav)) load(s).catch(() => {}); // sofort bereit, wenn die Taste kommt
-  if (await chem.cable.wanted() === true && !hasCable()) installCable(); // im Setup „Ja, ich habe Admin-Rechte“ gewählt
-  else if (!cableMissing() && !route() && !S.set.seen) setupDialog();
+  if (!wanted && !cableMissing() && !route() && !S.set.seen) setupDialog();
   return true;
 })().catch(e => { console.error(e); toast('Chemboard konnte nicht starten: ' + e.message, { bad: true }); });
 

@@ -65,5 +65,5 @@ async function install({ get, show = false, step = () => {}, run = shell, platfo
   } finally { busy = false; if (dir) try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); } catch {} }
 }
 // Das Setup legt diese Datei an, wenn jemand dort „Ja, ich habe Admin-Rechte“ gewählt hat. Sie gilt genau einmal.
-function wanted(dir) { const f = path.join(dir, 'mikrofon-einrichten.txt'); if (!fs.existsSync(f)) return false; try { fs.rmSync(f); } catch { return false; } return true; }
+function wanted(dir) { const f = path.join(dir, 'mikrofon-einrichten.txt'); if (!fs.existsSync(f)) return false; try { fs.rmSync(f); } catch {} return true; }
 module.exports = { install, wanted, SCRIPT };

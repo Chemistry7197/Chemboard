@@ -32,7 +32,7 @@
     Pop $1
     ${NSD_CreateRadioButton} 0u 0u 300u 12u "Ja, richte das Mikrofon ein"
     Pop $chemYes
-    ${NSD_CreateLabel} 12u 13u 288u 28u "Direkt nach dem Setup startet Chemboard und richtet es ein. Erst dann fragt Windows nach deinen Admin-Rechten. Danach ist manchmal ein Neustart nötig."
+    ${NSD_CreateLabel} 12u 13u 288u 28u "Nach dem Setup startet Chemboard. Klick dort auf „Mikrofon einrichten“, dann fragt Windows nach deinen Admin-Rechten. Danach ist manchmal ein Neustart nötig."
     Pop $1
     ${NSD_CreateRadioButton} 0u 48u 300u 12u "Nein, ohne Admin-Rechte installieren"
     Pop $chemNo
