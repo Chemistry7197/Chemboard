@@ -1,7 +1,7 @@
 // Zwei getrennte Wege: "out" geht ans virtuelle Mikrofon, "mon" auf die eigenen Kopfhörer.
 export const VIRTUAL = /cable input|cable-[a-d] input|cable in |voicemeeter.*input|steam streaming microphone|virtual audio cable|line 1 \(virtual|wave link|vb-audio/i;
 // Eingänge, die nur zurückspielen, was am PC läuft: nie als eigenes Mikrofon verwenden (Rückkopplung)
-export const LOOP_IN = /cable output|cable-[a-d] output|voicemeeter out|steam streaming microphone|stereo ?mix|what u hear|sonar.*stream/i;
+export const LOOP_IN = /cable output|cable-[a-d] output|voicemeeter out|steam streaming microphone|stereo ?mix|what u hear|sonar.*(stream|micro|mikro)/i;
 export const STEREOMIX = /stereo ?mix|what u hear/i;
 export const VOICE0 = {
   pitch: 0, formant: 0, robot: 0, whisper: 0, tune: 0, vibrato: 0, vibRate: 5, ring: 0, ringHz: 60, crush: 0, drive: 0,
@@ -216,8 +216,8 @@ export class Engine extends EventTarget {
   musicLevel() { return this.level('mus'); }
 
   // Spielt einen Prüfton auf das gewählte Gerät und lauscht, an welchem Eingang er ankommt.
-  async testRoute() {
-    const { ins } = await this.devices(), hz = 1234, found = [];
+  async testRoute(only = () => true) {
+    const ins = (await this.devices()).ins.filter(only), hz = 1234, found = [];
     const osc = this.out.createOscillator(), g = this.out.createGain(); osc.frequency.value = hz; g.gain.value = .25; osc.connect(g).connect(this.outMaster); osc.start();
     try {
       for (const d of ins.filter(i => i.deviceId !== 'default')) {

@@ -14,10 +14,11 @@ export const routeMic = o => (S.set.out && S.set.out.mic) || partner(o.label);
 
 export const devices = guard(async () => {
   Object.assign(D, await engine.devices()); const s = S.set;
-  if (s.out && !s.out.mic && !s.out.had && /sonar/i.test(s.out.label)) s.out = null; // bis 2.1 galt „Sonar - Chat“ fälschlich als Mikrofon
+  // Sonar von Hand gewählt: passendes Mikrofon dazu merken
+  if (s.out && !s.out.mic && /sonar/i.test(s.out.label)) { const i = sonarMic(s.out.label); if (i) Object.assign(s.out, { mic: i.label, sonar: true }); }
   let o = find(D.outs, s.out);
   // „had“: Auswahl wurde getroffen, obwohl ein virtuelles Mikro da war, also absichtlich. Sonst hat das virtuelle Vorrang.
-  if (!(s.out && (s.out.had || s.out.mic)) && !(o && VIRTUAL.test(o.label))) {
+  if (!(s.out && (s.out.had || s.out.mic || /sonar/i.test(s.out.label))) && !(o && VIRTUAL.test(o.label))) {
     const v = D.outs.find(d => VIRTUAL.test(d.label)); if (v) { o = v; s.out = { id: v.deviceId, label: v.label }; }
   }
   engine.outDev = o || null; await engine.setOut(o && o.deviceId);
@@ -56,16 +57,26 @@ function stereomix() { // Stereomix nimmt auf, was aus derselben Soundkarte komm
   const card = (i.label.match(/\((.+)\)\s*$/) || [])[1], outs = real(D.outs).filter(d => card && d.label.includes(card));
   const o = outs.find(d => /lautsprecher|speaker/i.test(d.label)) || outs[0]; return o ? { in: i, out: o } : null;
 }
-// SteelSeries Sonar: Was auf „Aux“ läuft, landet im Stream-Mix, und den gibt es in Windows als Mikrofon „Sonar - Stream“
-function sonar() {
-  const has = /sonar/i, i = real(D.ins).find(d => /sonar.*stream/i.test(d.label)), outs = real(D.outs).filter(d => has.test(d.label));
-  const o = outs.find(d => /aux/i.test(d.label)) || outs.find(d => /media/i.test(d.label));
-  return { found: outs.length > 0 || D.ins.some(d => has.test(d.label)), in: i, out: o, ready: !!(i && o) };
+// SteelSeries Sonar: „Stream“ und „Microphone“ gibt es als Ausgabe und als Mikrofon. Was hineinläuft, kommt dort wieder heraus.
+// „Aux“ und „Media“ landen nur über den Stream-Mix im Mikrofon „Stream“.
+const WAYS = [/sonar.*stream/i, /sonar.*(micro|mikro)/i, /sonar.*aux/i, /sonar.*media/i];
+function sonarMic(label) {
+  const k = WAYS.findIndex(r => r.test(label)); if (k < 0) return null;
+  return real(D.ins).find(d => WAYS[k === 1 ? 1 : 0].test(d.label)) || null;
 }
+const sonarFound = () => [...D.outs, ...D.ins].some(d => /sonar/i.test(d.label));
+// Probiert die Sonar-Ausgaben mit einem Prüfton durch und behält die erste, die wirklich als Mikrofon ankommt
 const useSonar = guard(async () => {
-  const n = sonar(); S.set.out = { id: n.out.deviceId, label: n.out.label, mic: n.in.label, sonar: true };
+  Object.assign(D, await engine.devices()); let hit = null;
+  dialog(h('h2', {}, 'Sonar wird geprüft'), h('p', {}, 'Chemboard spielt kurze Prüftöne und hört, wo sie ankommen. Das dauert ein paar Sekunden.'));
+  for (const r of WAYS) {
+    const o = real(D.outs).find(d => r.test(d.label)), i = o && sonarMic(o.label); if (!i) continue;
+    try { await engine.setOut(o.deviceId); await new Promise(t => setTimeout(t, 300)); if ((await engine.testRoute(d => d.deviceId === i.deviceId)).length) { hit = { o, i }; break; } } catch (e) { console.warn('Sonar', o.label, e.message); }
+  }
+  if (!hit) { await devices(); setupDialog(); throw new Error('Kein Prüfton kam an. Starte SteelSeries GG, schalte Sonar ein und versuch es nochmal.'); }
+  S.set.out = { id: hit.o.deviceId, label: hit.o.label, mic: hit.i.label, sonar: true };
   const m = find(D.ins, S.set.mic); if (m && LOOP_IN.test(m.label)) S.set.mic = null;
-  save(); await devices(); await mic(); setupDialog();
+  save(); await devices(); await mic(); setupDialog(); toast('Sonar funktioniert: Der Prüfton ist angekommen');
 });
 const useMix = guard(async () => {
   const sm = stereomix(), others = real(D.outs).filter(d => d.deviceId !== sm.out.deviceId && !VIRTUAL.test(d.label));
@@ -84,25 +95,25 @@ function connected(o, mixed) {
   const res = h('p', { class: 'muted' }), test = h('button', { onclick: async () => {
     test.disabled = true; res.textContent = 'Prüfton läuft …';
     const f = (await engine.testRoute()).filter(x => LOOP_IN.test(x.label) || VIRTUAL.test(x.label));
-    res.textContent = f.length ? `Klappt. Wähle in Discord oder im Spiel dieses Mikrofon: ${f[0].label}` : 'Der Prüfton kam an keinem virtuellen Mikrofon an. ' + (S.set.out.sonar ? 'Prüf in Sonar, ob „Sonar for Streamers“ an ist und der Kanal, auf dem Chemboard läuft, im Stream-Mix laut steht.' : 'Dieses Gerät eignet sich nicht, nimm einen anderen Weg.');
+    res.textContent = f.length ? `Klappt. Wähle in Discord oder im Spiel dieses Mikrofon: ${f[0].label}` : 'Der Prüfton kam an keinem virtuellen Mikrofon an. ' + (S.set.out.sonar ? 'Klick auf „Sonar trennen“ und dann auf „Sonar verwenden“, Chemboard sucht dann selbst einen Weg.' : 'Dieses Gerät eignet sich nicht, nimm einen anderen Weg.');
     test.disabled = false;
   } }, 'Verbindung testen');
   return [h('p', {}, h('b', {}, `Chemboard spielt auf: ${o.label}`)), h('p', {}, 'Stell das jetzt noch in Discord um: Einstellungen, Sprache & Video, Eingabegerät. Wähle dort:'), h('p', { class: 'big' }, routeMic(o)),
     h('p', { class: 'muted' }, 'Dein echtes Mikrofon stellst du nur in Chemboard ein. Schalte in Discord die Rauschunterdrückung aus, sonst filtert sie Sounds weg.'),
-    S.set.out.sonar && [h('p', {}, 'Stell in SteelSeries GG unter Sonar einmal den Stream-Mix so ein:'), h('ol', {},
-      h('li', {}, '„Sonar for Streamers“ einschalten und als Stream-Mix „SteelSeries Sonar - Stream“ wählen.'),
-      h('li', {}, `Kanal „${/aux/i.test(o.label) ? 'Aux' : 'Media'}“: im Stream-Mix laut, im Personal-Mix stumm. Dich selbst hörst du schon über Chemboard.`),
-      h('li', {}, 'Alle anderen Kanäle im Stream-Mix stumm, auch Mic und Chat. Sonst hören die anderen dich doppelt oder sich selbst.'))],
+    S.set.out.sonar && h('p', {}, WAYS[0].test(o.label) ? '„Sonar for Streamers“ kann in SteelSeries GG aus bleiben. Ist es an, schalte dort im Stream-Mix alle Kanäle stumm, sonst hören die anderen dich doppelt oder sich selbst.'
+      : WAYS[1].test(o.label) ? 'Schalte in SteelSeries GG unter Sonar den Mic-Kanal stumm, sonst hören die anderen dich doppelt.'
+        : 'In SteelSeries GG muss „Sonar for Streamers“ an sein. Stell im Stream-Mix nur den Kanal laut, auf dem Chemboard spielt, und im Personal-Mix denselben Kanal stumm.'),
+    h('p', { class: 'muted' }, 'Du selbst hörst auf diesem Ausgang nichts, das ist richtig so. Deine Sounds hörst du über „Deine Kopfhörer“.'),
     mixed && !S.set.out.sonar && h('p', {}, 'Stell Spiel und Discord auf deine Kopfhörer als Ausgabe. Alles, was über die Lautsprecher läuft, hören die anderen mit.'),
     h('div', { class: 'row' }, test, mixed && h('button', { onclick: async () => { S.set.out = null; save(); await devices(); setupDialog(); } }, S.set.out.sonar ? 'Sonar trennen' : 'Stereomix trennen')), res];
 }
 function missing() {
-  const n = sonar(), sm = stereomix(), way = (title, open, ...kids) => h('details', { name: 'weg', open }, h('summary', {}, title), kids);
+  const n = sonarFound(), sm = stereomix(), way = (title, open, ...kids) => h('details', { name: 'weg', open }, h('summary', {}, title), kids);
   return [h('p', {}, 'In Discord taucht Chemboard erst als Mikrofon auf, wenn es dafür ein virtuelles Mikrofon nutzen kann. Such dir einen Weg aus:'),
-    way('SteelSeries Sonar', n.found, h('p', {}, 'Für alle, die SteelSeries GG schon haben. Mit Stimmeffekten, Sounds und Musik, ohne weitere Installation.'),
-      n.ready ? h('div', { class: 'row' }, h('button', { class: 'primary', onclick: useSonar }, 'Sonar verwenden'))
-        : h('p', {}, n.found ? 'Sonar läuft, aber „Sonar - Stream“ fehlt noch. Schalte in SteelSeries GG unter Sonar „Sonar for Streamers“ ein und such dann nochmal.' : 'Gerade nicht gefunden. Öffne SteelSeries GG, schalte Sonar und dort „Sonar for Streamers“ ein, dann such nochmal.')),
-    way('Discord-Bildschirmübertragung', !n.found, h('p', {}, 'Geht sofort und ohne Admin-Rechte. In Discord auf „Bildschirm teilen“ gehen, das Chemboard-Fenster wählen und den Ton mit übertragen. Die anderen hören Sounds und, mit „Für Bildschirmübertragung“ im Tab Musik, auch deine Musik. Deine Stimme läuft normal ohne Effekt über Discord.')),
+    way('SteelSeries Sonar', n, h('p', {}, 'Für alle, die SteelSeries GG schon haben. Mit Stimmeffekten, Sounds und Musik, ohne weitere Installation.'),
+      n ? h('div', { class: 'row' }, h('button', { class: 'primary', onclick: useSonar }, 'Sonar verwenden'))
+        : h('p', {}, 'Gerade nicht gefunden. Öffne SteelSeries GG, schalte Sonar ein und such dann nochmal.')),
+    way('Discord-Bildschirmübertragung', !n, h('p', {}, 'Geht sofort und ohne Admin-Rechte. In Discord auf „Bildschirm teilen“ gehen, das Chemboard-Fenster wählen und den Ton mit übertragen. Die anderen hören Sounds und, mit „Für Bildschirmübertragung“ im Tab Musik, auch deine Musik. Deine Stimme läuft normal ohne Effekt über Discord.')),
     way('VB-CABLE', false, h('p', {}, 'Mit Stimmeffekten, läuft auf Spendenbasis. Die Installation braucht einmal Admin-Rechte, Chemboard selbst nie. Danach verbindet es sich von selbst.'),
       h('ol', {}, h('li', {}, 'Seite öffnen und das ZIP für Windows herunterladen.'), h('li', {}, 'ZIP entpacken, dann Rechtsklick auf VBCABLE_Setup_x64 und „Als Administrator ausführen“.'), h('li', {}, 'Treiber installieren und den PC neu starten.')),
       h('div', { class: 'row' }, h('button', { onclick: () => chem.help('cable') }, 'VB-CABLE öffnen'))),
