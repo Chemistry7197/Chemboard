@@ -126,6 +126,9 @@ input[type=checkbox]:checked{background:#5ea86a}
 input[type=checkbox]:checked::after{left:21px}
 .f>button,.f>input[type=checkbox]{justify-self:start}
 .key{min-width:150px}
+.keys{display:inline-flex;gap:8px;align-items:center}
+.nokey{min-width:0;width:38px;padding:0;text-align:center}
+.nokey[hidden]{display:none}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .key.wait{border-color:var(--sun)!important;color:var(--sun)}
 .list{margin-top:14px;border-top:1px solid var(--line)}

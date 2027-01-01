@@ -1,6 +1,6 @@
 const { app, BrowserWindow, WebContentsView, ipcMain, globalShortcut, protocol, net, session, Tray, Menu, nativeImage, shell, dialog } = require('electron');
 const path = require('path'), fs = require('fs'), os = require('os'), crypto = require('crypto'), { pathToFileURL } = require('url');
-const { createServer } = require('./server/server.js'), apps = require('./apps.js'), { createPresence } = require('./presence.js');
+const { createServer } = require('./server/server.js'), apps = require('./apps.js'), cable = require('./cable.js'), { createHook, parse } = require('./hook.js'), { createPresence } = require('./presence.js');
 
 if (process.env.CHEMBOARD_DATA) app.setPath('userData', process.env.CHEMBOARD_DATA);
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -38,7 +38,7 @@ else {
   app.on('second-instance', show);
   app.on('before-quit', () => { quitting = true; });
   app.on('window-all-closed', () => app.quit());
-  app.on('will-quit', () => { globalShortcut.unregisterAll(); presence.close(); if (host) host.srv.close(); });
+  app.on('will-quit', () => { globalShortcut.unregisterAll(); hook.close(); presence.close(); if (host) host.srv.close(); });
   app.whenReady().then(() => {
     protocol.handle('chem', req => {
       const u = new URL(req.url), f = path.normalize(path.join(__dirname, decodeURIComponent(u.pathname)));
@@ -102,6 +102,8 @@ handle('open:recording', () => { // klassisches Fenster „Sound“, Reiter „A
   if (process.platform === 'win32') require('child_process').spawn('rundll32.exe', ['shell32.dll,Control_RunDLL', 'mmsys.cpl,,1'], { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
   return true;
 });
+handle('cable:install', () => cable.install({ get: (u, o) => net.fetch(u, o) }));
+handle('cable:wanted', () => cable.wanted(path.dirname(process.execPath)));
 const presence = createPresence(on => tell('presence', on));
 handle('presence', text => { presence.set(typeof text === 'string' ? text.slice(0, 120) : null); return true; });
 
@@ -115,9 +117,14 @@ handle('music:connect', async pid => {
   return true;
 });
 handle('music:alive', pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } });
-handle('hotkeys', map => { // { Accelerator: Aktion } → Liste belegter Tasten
-  globalShortcut.unregisterAll(); const bad = [];
-  for (const [acc, id] of Object.entries(map)) { let ok = false; try { ok = globalShortcut.register(acc, () => tell('hotkey', id)); } catch {} if (!ok) bad.push(acc); }
+// Zwei Wege: F-Tasten, Nummernblock und Strg/Alt-Kombis gehören Chemboard allein, alle anderen („raw:…“) werden nur mitgehört.
+const hook = createHook(id => { if (!(mi && win && win.isFocused() && mi.webContents.isFocused())) tell('rawkey', id); }); // nicht beim Tippen auf MyInstants
+handle('hotkeys:learn', () => { globalShortcut.unregisterAll(); return hook.learn(); });
+handle('hotkeys:last', () => hook.last());
+handle('hotkeys', map => { // { Taste: Aktion } → Liste belegter Tasten
+  globalShortcut.unregisterAll(); const bad = [], all = Object.entries(map), raw = all.filter(([k]) => parse(k)), own = all.filter(([k]) => !parse(k));
+  if (!hook.set(Object.fromEntries(raw), own.map(x => x[0]))) bad.push(...raw.map(x => x[0]));
+  for (const [acc, id] of own) { let ok = false; try { ok = globalShortcut.register(acc, () => tell('hotkey', id)); } catch {} if (!ok) bad.push(acc); }
   return bad;
 });
 handle('tray', on => {

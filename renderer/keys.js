@@ -7,7 +7,17 @@ const NAMES = {
   PageUp: 'Bild ↑', PageDown: 'Bild ↓', Insert: 'Einfg', Delete: 'Entf', Home: 'Pos1', End: 'Ende',
 };
 const NUMPAD = { NumpadAdd: 'numadd', NumpadSubtract: 'numsub', NumpadMultiply: 'nummult', NumpadDivide: 'numdiv', NumpadDecimal: 'numdec' };
-export const nice = a => a.split('+').map(p => NAMES[p] || p.replace(/^num(\d)$/, 'Num $1')).join('+');
+const RAW = {
+  Space: 'Leertaste', Enter: 'Enter', NumpadEnter: 'Num Enter', Tab: 'Tab', Escape: 'Esc', Backspace: 'Rücktaste', CapsLock: 'Feststelltaste', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
+  ControlLeft: 'Strg links', ControlRight: 'Strg rechts', ShiftLeft: 'Umschalt links', ShiftRight: 'Umschalt rechts', AltLeft: 'Alt links', AltRight: 'AltGr', MetaLeft: 'Windows links', MetaRight: 'Windows rechts',
+  ContextMenu: 'Menü', PrintScreen: 'Druck', Pause: 'Pause', ScrollLock: 'Rollen', NumLock: 'Num', Backquote: '^', Equal: '´',
+  MediaPlayPause: 'Wiedergabe', MediaTrackNext: 'Nächster Titel', MediaTrackPrevious: 'Voriger Titel', MediaStop: 'Medien-Stopp', AudioVolumeUp: 'Lauter', AudioVolumeDown: 'Leiser', AudioVolumeMute: 'Ton aus',
+};
+const raw = k => /^raw:(C?A?S?):(m?\d+):(.+)$/.exec(k);
+const label = e => RAW[e.code] || (/^Digit/.test(e.code) ? e.code[5] : e.key && e.key.length === 1 ? e.key.toUpperCase() : e.code || 'Sondertaste');
+// Gleiche Taste, auch wenn die Beschriftung anders erfasst wurde
+const id = k => { const m = k && raw(k); return m ? `raw:${m[1]}:${m[2]}` : k; };
+export const nice = a => raw(a) ? [...raw(a)[1]].map(c => ({ C: 'Strg+', A: 'Alt+', S: 'Umschalt+' })[c]).join('') + raw(a)[3] : a.split('+').map(p => NAMES[p] || p.replace(/^num(\d)$/, 'Num $1')).join('+');
 
 // Tastendruck → Electron-Kürzel. null: geht nicht, false: braucht Strg oder Alt
 export function accel(e) {
@@ -27,36 +37,42 @@ export function accel(e) {
 function owner(k) {
   const s = all().find(x => x.hotkey === k); if (s) return s.name;
   if (Object.values(S.set.keys).includes(k)) return 'eine Grundfunktion';
-  const v = Object.entries(S.vkeys).find(([, x]) => x === k); return v ? 'eine Stimme' : null;
+  const v = Object.entries(S.vkeys).find(([, x]) => x && id(x) === id(k)); return v ? 'eine Stimme' : null;
 }
 function release(k) {
-  for (const s of all()) if (s.hotkey === k) patch(s.id, { hotkey: null });
-  for (const o of [S.set.keys, S.vkeys]) for (const [a, v] of Object.entries(o)) if (v === k) o[a] = null;
+  for (const s of all()) if (s.hotkey && id(s.hotkey) === id(k)) patch(s.id, { hotkey: null });
+  for (const o of [S.set.keys, S.vkeys]) for (const [a, v] of Object.entries(o)) if (v && id(v) === id(k)) o[a] = null;
 }
+let learning = 0; export const binding = () => learning > 0;
 export function keyButton(cur, on) {
-  let wait = false;
-  const b = h('button', { class: 'key', title: 'Klicken und Taste drücken. Esc bricht ab, Rücktaste entfernt.' });
-  const paint = () => { b.classList.toggle('wait', wait); b.textContent = wait ? 'Taste drücken …' : cur ? nice(cur) : 'Taste festlegen'; };
-  const end = () => { wait = false; removeEventListener('keydown', key, true); paint(); };
-  const set = k => { const was = k && k !== cur && owner(k); if (k) release(k); cur = k; end(); on(k); save(); applyKeys(); if (was) toast(`${nice(k)} gehörte vorher zu: ${was}`); };
-  const key = e => {
-    e.preventDefault(); e.stopPropagation();
-    if (['Control', 'Alt', 'Shift', 'Meta', 'AltGraph'].includes(e.key)) return;
-    if (e.key === 'Escape') { end(); return applyKeys(); }
-    if (e.key === 'Backspace') return set(null);
-    const a = accel(e);
-    if (a === false) return toast('Buchstaben und Zahlen brauchen Strg oder Alt dazu, sonst fehlen sie dir beim Tippen.', { bad: true });
-    if (!a) return toast('Diese Taste geht nicht. Nimm F-Tasten, Nummernblock oder Strg/Alt + Taste.', { bad: true });
-    set(a);
+  let wait = false, mod = null, busy = false;
+  const b = h('button', { class: 'key', title: 'Klicken und Taste drücken. Nochmal klicken bricht ab.' }), x = h('button', { class: 'nokey', title: 'Taste entfernen', 'aria-label': 'Taste entfernen', onclick: () => set(null) }, '×');
+  const evs = [['keydown', e => key(e)], ['keyup', e => up(e)], ['mousedown', e => mouse(e)], ['mouseup', e => { if (e.button > 2) e.preventDefault(); }]];
+  const paint = () => { b.classList.toggle('wait', wait); b.textContent = wait ? 'Taste drücken …' : cur ? nice(cur) : 'Taste festlegen'; x.hidden = wait || !cur; };
+  const end = () => { if (wait) learning--; wait = false; mod = null; for (const [n, f] of evs) removeEventListener(n, f, true); paint(); };
+  const set = k => { const was = k && !(cur && id(k) === id(cur)) && owner(k); if (k) release(k); cur = k; end(); on(k); save(); applyKeys(); if (was) toast(`${nice(k)} gehörte vorher zu: ${was}`); };
+  const learn = async (mods, name, code) => { // Nummer der Taste kommt vom Mithören, der Name von hier
+    if (busy) return; busy = true;
+    try { code ||= ok(await chem.lastKey()); } catch { code = null; } busy = false;
+    if (!wait) return; if (!code) return toast('Diese Taste meldet Windows nicht. Nimm eine andere.', { bad: true });
+    set(`raw:${mods}:${code}:${name}`);
   };
-  b.onclick = () => { if (wait) return; wait = true; paint(); chem.hotkeys({}); addEventListener('keydown', key, true); };
+  const mods = e => (e.ctrlKey ? 'C' : '') + (e.altKey ? 'A' : '') + (e.shiftKey ? 'S' : '');
+  const key = e => {
+    e.preventDefault(); e.stopPropagation(); if (e.repeat) return;
+    if (['Control', 'Alt', 'Shift', 'Meta', 'AltGraph'].includes(e.key)) { mod = e.code; return; }
+    mod = null; const a = accel(e); if (a) set(a); else learn(mods(e), label(e));
+  };
+  const up = e => { e.preventDefault(); if (mod && mod === e.code || e.code === 'PrintScreen') learn('', label(e)); }; // Umschalt, Strg und Co. allein
+  const mouse = e => { if (e.button === 0 || e.button === 2) return; e.preventDefault(); e.stopPropagation(); const n = e.button === 1 ? 3 : e.button + 1; learn(mods(e), n === 3 ? 'Mittlere Maustaste' : 'Maustaste ' + n, 'm' + n); };
+  b.onclick = () => { if (wait) { end(); return applyKeys(); } wait = true; learning++; paint(); b.focus(); chem.learnKey(); for (const [n, f] of evs) addEventListener(n, f, true); };
   b.addEventListener('blur', () => { if (wait) { end(); applyKeys(); } });
-  paint(); return b;
+  paint(); return h('span', { class: 'keys' }, b, x);
 }
 export function keyDialog(title, cur, on) {
   const b = keyButton(cur, on);
-  dialog(h('h2', {}, title), field('Taste', b, 'Geht auch im Spiel'), h('p', { class: 'muted' }, 'F-Tasten und Nummernblock gehen allein, Buchstaben und Zahlen mit Strg oder Alt. Rücktaste entfernt die Taste.'), h('div', { class: 'row' }, closeBtn()));
-  b.focus(); b.click();
+  dialog(h('h2', {}, title), field('Taste', b, 'Geht auch im Spiel'), h('p', { class: 'muted' }, 'Jede Taste geht, auch Buchstaben und die Seitentasten der Maus. Solche Tasten lösen auch aus, wenn du sie beim Schreiben drückst. F-Tasten, Nummernblock und Kombinationen mit Strg oder Alt gehören dagegen Chemboard allein.'), h('div', { class: 'row' }, closeBtn()));
+  b.firstChild.focus(); b.firstChild.click();
 }
 export async function applyKeys() {
   const m = {};
@@ -64,6 +80,6 @@ export async function applyKeys() {
   for (const [a, k] of Object.entries(S.set.keys)) if (k) m[k] = a;
   for (const [id, k] of Object.entries(S.vkeys)) if (k) m[k] = 'v:' + id;
   const bad = ok(await chem.hotkeys(m)) || [];
-  if (bad.length) toast(`${bad.map(nice).join(', ')}: schon von einem anderen Programm belegt`, { bad: true });
+  if (bad.length) toast(`${bad.map(nice).join(', ')}: ${bad.some(raw) ? 'lässt sich gerade nicht nutzen' : 'schon von einem anderen Programm belegt'}`, { bad: true });
 }
 listen('keys', applyKeys);

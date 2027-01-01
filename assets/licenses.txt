@@ -1,0 +1,11 @@
+Chemboard nutzt unter anderem:
+
+uiohook-napi (MIT-Lizenz), https://github.com/SnosMe/uiohook-napi
+enthält libuiohook (GNU LGPL 3.0), https://github.com/kwhat/libuiohook
+Die Bibliothek liegt als eigene Datei uiohook-napi.node im Ordner resources/app.asar.unpacked und lässt sich austauschen.
+Lizenztext: https://www.gnu.org/licenses/lgpl-3.0.html
+
+Electron (MIT-Lizenz), https://github.com/electron/electron
+Baloo 2 (SIL Open Font License), siehe assets/fonts/OFL.txt
+
+VB-CABLE gehört nicht zu Chemboard. Es wird nur auf Wunsch direkt von VB-Audio geladen: https://www.vb-cable.com

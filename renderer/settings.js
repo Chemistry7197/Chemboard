@@ -2,7 +2,7 @@
 import { VIRTUAL } from './audio.js';
 import { chem, $, h, put, ok, guard, toast, ctl, field, toggle, pick, askName, views, redraw, emit } from './ui.js';
 import { S, engine, save, all, lib } from './state.js';
-import { D, find, devices, mic, levels, setupDialog } from './devices.js';
+import { D, find, devices, mic, levels, setupDialog, installCable, hasCable } from './devices.js';
 import { P, presence } from './presence.js';
 import { keyButton } from './keys.js';
 import { apply } from './voice.js';
@@ -34,7 +34,7 @@ views.settings = () => {
       field('Dein Mikrofon', dev(D.ins, s.mic, d => { s.mic = d; mic(); }, 'Standardmikrofon', 'Dein Mikrofon')),
       field('Deine Kopfhörer', dev(D.outs, s.mon, d => { s.mon = d; devices(); }, 'Standardausgabe', 'Deine Kopfhörer')),
       field('Ausgang für die anderen', dev(D.outs, s.out, d => { s.out = { ...(d || { id: 'none', label: 'none' }), had: D.outs.some(x => VIRTUAL.test(x.label)) }; devices(); }, 'Keiner', 'Ausgang für die anderen'), 'Das virtuelle Mikrofon'),
-      h('div', { class: 'row' }, h('button', { onclick: setupDialog }, 'Verbindung prüfen'), h('button', { onclick: () => chem.help('sound') }, 'Windows-Toneinstellungen'))),
+      h('div', { class: 'row' }, h('button', { onclick: setupDialog }, 'Verbindung prüfen'), !hasCable() && h('button', { onclick: installCable }, 'Virtuelles Mikrofon einrichten (Admin)'), h('button', { onclick: () => chem.help('sound') }, 'Windows-Toneinstellungen'))),
     h('section', { class: 'card' }, h('h2', {}, 'Mikrofon'),
       flag('Rauschen entfernen', 'noise', mic), flag('Automatisch aussteuern', 'auto', mic, 'Hilft, wenn dein Mikro sehr leise ist'),
       ctl('Stille sperren', -60, -20, 1, s.gate, v => v <= -60 ? 'aus' : v + ' dB', v => { s.gate = v; apply(); save(); }, -60),
@@ -43,7 +43,8 @@ views.settings = () => {
       flag('Alle gleich laut', 'even', levels, 'Gleicht leise und laute Dateien an'), flag('Immer nur ein Sound', 'single'), flag('Stimme bei Sounds absenken', 'duck', levels),
       field('Nochmal drücken', pick([['neu', 'Spielt von vorn'], ['stopp', 'Stoppt den Sound']], s.again, v => { s.again = v; save(); }, 'Nochmal drücken'))),
     h('section', { class: 'card' }, h('h2', {}, 'Tasten'), h('p', { class: 'muted note' }, 'Gelten überall, auch im Spiel. Sounds und Stimmen bekommen ihre Taste per Rechtsklick.'),
-      key('stop', 'Sounds stoppen'), key('mute', 'Mikro an/aus'), key('voice', 'Stimmeffekt an/aus'), key('music', 'Musik an/aus')),
+      key('stop', 'Sounds stoppen'), key('mute', 'Mikro an/aus'), key('voice', 'Stimmeffekt an/aus'), key('music', 'Musik an/aus'), key('pause', 'Sound-Tasten an/aus'),
+      flag('Sound-Tasten pausieren', 'keysOff', null, 'Praktisch beim Chatten, wenn Buchstaben belegt sind')),
     h('section', { class: 'card', id: 'srv' }, h('h2', {}, 'Community'),
       field('Moderator', isMod() ? h('span', {}, 'Du bist Moderator') : h('button', { onclick: () => askName('Moderator werden', '', 'Einmal-Code', 'Einlösen', guard(async c => { await claim(c); resetCommunity(); redraw('settings'); toast('Du bist jetzt Moderator. Neue Uploads findest du unter „Zu prüfen“.'); })) }, 'Code einlösen')),
       field('Eigener Server', h('input', { type: 'text', value: s.server, placeholder: 'leer: Chemboard-Community', disabled: s.host, 'aria-label': 'Eigener Server', onchange: guard(async e => {

@@ -12,6 +12,7 @@ Soundboard und Voice Changer für Windows. Keine Admin-Rechte, keine Paywall, ke
 - **Musik:** Ton aus Spotify oder einem anderen Programm mit ins Mikrofon geben, automatisch laut genug
 - **MyInstants:** direkt in der App suchen, abspielen und aufs Board legen
 - **Discord-Präsenz:** zeigt grob, was du machst, nie welchen Sound oder welche Stimme. Abschaltbar
+- **Tasten:** Jede Taste geht, auch einzelne Buchstaben und die Seitentasten der Maus. Chemboard vergleicht sie nur mit deinen Belegungen und speichert oder verschickt nichts
 - **Community:** Sounds teilen und laden, neue Uploads werden vorher geprüft
 
 ![Die Stimmen mit den Reglern der Mischung](docs/voice.png)
@@ -22,7 +23,7 @@ Soundboard und Voice Changer für Windows. Keine Admin-Rechte, keine Paywall, ke
 
 Beide nutzen dieselben Daten in `%APPDATA%\Chemboard`. Die Dateien sind nicht signiert, deshalb kann Windows beim ersten Start warnen.
 
-**Damit andere dich hören,** braucht Windows ein virtuelles Mikrofon, zum Beispiel SteelSeries Sonar oder [VB-CABLE](https://vb-audio.com/Cable/). Die Installation von VB-CABLE braucht einmal Admin-Rechte. Chemboard erkennt es und zeigt dir, was du in Discord auswählen musst. Ohne Admin-Rechte kannst du in Discord das Chemboard-Fenster mit Ton teilen, dann hören die anderen Sounds und Musik.
+**Damit andere dich hören,** braucht Windows ein virtuelles Mikrofon, zum Beispiel SteelSeries Sonar oder [VB-CABLE](https://vb-audio.com/Cable/). VB-CABLE braucht einmal Admin-Rechte. Hast du welche, wähle im Setup „Ja, ich habe Admin-Rechte“, oder klick später in den Einstellungen auf „Virtuelles Mikrofon einrichten (Admin)“: Chemboard lädt VB-CABLE dann direkt von VB-Audio und startet dessen Installation. VB-CABLE ist Donationware von [www.vb-cable.com](https://www.vb-cable.com), jede Unterstützung ist dort willkommen. Chemboard zeigt dir, was du in Discord auswählen musst. Ohne Admin-Rechte kannst du in Discord das Chemboard-Fenster mit Ton teilen, dann hören die anderen Sounds und Musik.
 
 ## Aus dem Quellcode
 ```
@@ -64,3 +65,5 @@ ADMIN_TOKEN=langes-geheimnis PORT=8080 DATA_DIR=/pfad/daten node server/server.j
 MyInstants ist ein fremder Dienst; Chemboard gehört nicht dazu. Die mitgelieferten Sounds sind synthetisch erzeugt (`tools/make_sounds.py`).
 
 Die Schrift Baloo 2 steht unter der SIL Open Font License (`assets/fonts/OFL.txt`).
+
+Verwendete Software und Lizenzen stehen in [`assets/licenses.txt`](assets/licenses.txt).

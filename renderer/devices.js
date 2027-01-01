@@ -1,6 +1,6 @@
 // Mikrofon, Kopfhörer und der Weg zu den anderen (virtuelles Mikrofon)
 import { VIRTUAL, LOOP_IN, STEREOMIX } from './audio.js';
-import { chem, h, guard, toast, dialog, dialogOpen, whenClosed, closeBtn, emit, redraw } from './ui.js';
+import { chem, h, ok, guard, toast, dialog, dialogOpen, whenClosed, closeBtn, emit, redraw } from './ui.js';
 import { S, engine, save } from './state.js';
 
 export const D = { ins: [], outs: [], micError: '' };
@@ -16,13 +16,17 @@ export const devices = guard(async () => {
   Object.assign(D, await engine.devices()); const s = S.set;
   // Sonar von Hand gewählt: passendes Mikrofon dazu merken
   if (s.out && !s.out.mic && /sonar/i.test(s.out.label)) { const i = sonarMic(s.out.label); if (i) Object.assign(s.out, { mic: i.label, sonar: true }); }
+  // Gerade eingerichtetes VB-CABLE übernehmen, auch wenn es erst nach dem Neustart auftaucht
+  if (s.cable) { const c = real(D.outs).find(d => /cable input/i.test(d.label)); if (c) { s.out = { id: c.deviceId, label: c.label }; s.cable = false; save(); } }
   let o = find(D.outs, s.out);
   // „had“: Auswahl wurde getroffen, obwohl ein virtuelles Mikro da war, also absichtlich. Sonst hat das virtuelle Vorrang.
   if (!(s.out && (s.out.had || s.out.mic || /sonar/i.test(s.out.label))) && !(o && VIRTUAL.test(o.label))) {
     const v = D.outs.find(d => VIRTUAL.test(d.label)); if (v) { o = v; s.out = { id: v.deviceId, label: v.label }; }
   }
   engine.outDev = o || null; await engine.setOut(o && o.deviceId);
-  const m = find(D.outs, s.mon); await engine.setMon(m && m.deviceId); emit('mixer');
+  let m = find(D.outs, s.mon); const std = D.outs.find(x => x.deviceId === 'default');
+  if (!m && std && VIRTUAL.test(std.label)) m = real(D.outs).find(x => !VIRTUAL.test(x.label) && !/sonar/i.test(x.label)); // Windows hat das virtuelle Gerät zum Standard gemacht: echte Kopfhörer nehmen
+  await engine.setMon(m && m.deviceId); emit('mixer');
 });
 export async function mic() {
   D.micError = '';
@@ -78,6 +82,18 @@ const useSonar = guard(async () => {
   const m = find(D.ins, S.set.mic); if (m && LOOP_IN.test(m.label)) S.set.mic = null;
   save(); await devices(); await mic(); setupDialog(); toast('Sonar funktioniert: Der Prüfton ist angekommen');
 });
+export const hasCable = () => D.outs.some(d => VIRTUAL.test(d.label));
+const hijacked = () => { const d = D.outs.find(x => x.deviceId === 'default'); return d && VIRTUAL.test(d.label); };
+export const installCable = guard(async () => {
+  dialog(h('h2', {}, 'Virtuelles Mikrofon wird eingerichtet'),
+    h('p', {}, 'Chemboard lädt VB-CABLE von VB-Audio. Gleich fragt Windows nach Admin-Rechten und danach, ob du die Gerätesoftware installieren willst. Bestätige beides.'),
+    h('p', { class: 'muted' }, 'VB-CABLE kommt von www.vb-cable.com und läuft auf Spendenbasis. Jede Unterstützung ist dort willkommen.'));
+  let r; try { r = ok(await chem.cable.install()); } catch (e) { setupDialog(); throw e; }
+  S.set.cable = true; save(); await devices();
+  if (!S.set.cable) { await mic(); setupDialog(); redraw('settings'); return toast('Virtuelles Mikrofon eingerichtet'); }
+  dialog(h('h2', {}, 'Starte jetzt deinen PC neu'), h('p', {}, r.restart ? 'VB-CABLE ist installiert, das Mikrofon erscheint aber erst nach einem Neustart.' : 'VB-CABLE ist installiert. Windows zeigt das Mikrofon noch nicht an, das klappt meist nach einem Neustart.'),
+    h('p', {}, 'Öffne danach Chemboard, es verbindet sich von selbst. Wähle in Discord als Eingabegerät „CABLE Output“.'), h('div', { class: 'row' }, closeBtn()));
+});
 const useMix = guard(async () => {
   const sm = stereomix(), others = real(D.outs).filter(d => d.deviceId !== sm.out.deviceId && !VIRTUAL.test(d.label));
   if (!others.length) throw new Error('Dafür brauchst du Kopfhörer an einem anderen Anschluss, zum Beispiel USB oder Bluetooth. Sonst hören die anderen sich selbst.');
@@ -104,6 +120,7 @@ function connected(o, mixed) {
       : WAYS[1].test(o.label) ? 'Schalte in SteelSeries GG unter Sonar den Mic-Kanal stumm, sonst hören die anderen dich doppelt.'
         : 'In SteelSeries GG muss „Sonar for Streamers“ an sein. Stell im Stream-Mix nur den Kanal laut, auf dem Chemboard spielt, und im Personal-Mix denselben Kanal stumm.'),
     h('p', { class: 'muted' }, 'Du selbst hörst auf diesem Ausgang nichts, das ist richtig so. Deine Sounds hörst du über „Deine Kopfhörer“.'),
+    hijacked() && h('p', {}, 'Windows spielt gerade allen Ton auf das virtuelle Gerät. Stell in den Toneinstellungen unter „Ausgabe“ wieder deine Kopfhörer ein, sonst hörst du nichts. ', h('button', { onclick: () => chem.help('sound') }, 'Toneinstellungen öffnen')),
     mixed && !S.set.out.sonar && h('p', {}, 'Stell Spiel und Discord auf deine Kopfhörer als Ausgabe. Alles, was über die Lautsprecher läuft, hören die anderen mit.'),
     h('div', { class: 'row' }, test, mixed && h('button', { onclick: async () => { S.set.out = null; save(); await devices(); setupDialog(); } }, S.set.out.sonar ? 'Sonar trennen' : 'Stereomix trennen')), res];
 }
@@ -114,7 +131,8 @@ function missing() {
       n ? h('div', { class: 'row' }, h('button', { class: 'primary', onclick: useSonar }, 'Sonar verwenden'))
         : h('p', {}, 'Gerade nicht gefunden. Öffne SteelSeries GG, schalte Sonar ein und such dann nochmal.')),
     way('Discord-Bildschirmübertragung', !n, h('p', {}, 'Geht sofort und ohne Admin-Rechte. In Discord auf „Bildschirm teilen“ gehen, das Chemboard-Fenster wählen und den Ton mit übertragen. Die anderen hören Sounds und, mit „Für Bildschirmübertragung“ im Tab Musik, auch deine Musik. Deine Stimme läuft normal ohne Effekt über Discord.')),
-    way('VB-CABLE', false, h('p', {}, 'Mit Stimmeffekten, läuft auf Spendenbasis. Die Installation braucht einmal Admin-Rechte, Chemboard selbst nie. Danach verbindet es sich von selbst.'),
+    way('VB-CABLE', false, h('p', {}, 'Mit Stimmeffekten, ohne SteelSeries. Braucht einmal Admin-Rechte, Chemboard selbst nie. VB-CABLE kommt von www.vb-cable.com und läuft auf Spendenbasis, jede Unterstützung ist dort willkommen.'),
+      h('div', { class: 'row' }, h('button', { onclick: installCable }, 'Mit Admin-Rechten einrichten')), h('p', { class: 'muted' }, 'Oder von Hand:'),
       h('ol', {}, h('li', {}, 'Seite öffnen und das ZIP für Windows herunterladen.'), h('li', {}, 'ZIP entpacken, dann Rechtsklick auf VBCABLE_Setup_x64 und „Als Administrator ausführen“.'), h('li', {}, 'Treiber installieren und den PC neu starten.')),
       h('div', { class: 'row' }, h('button', { onclick: () => chem.help('cable') }, 'VB-CABLE öffnen'))),
     way('Stereomix', false, h('p', {}, 'Geht nur, wenn deine Soundkarte es anbietet und deine Kopfhörer per USB oder Bluetooth laufen.'),

@@ -1,7 +1,7 @@
 {
   "name": "chemboard",
   "productName": "Chemboard",
-  "version": "2.3.2",
+  "version": "2.4.0",
   "description": "Soundboard und Voice Changer ohne Admin-Rechte und ohne Paywall",
   "author": "Chemistry7197",
   "license": "UNLICENSED",
@@ -9,7 +9,7 @@
   "scripts": {
     "start": "electron .",
     "server": "node server/server.js",
-    "test": "node test/voice.test.js && node test/server.test.js && node test/apps.test.js && node test/presence.test.js",
+    "test": "node test/voice.test.js && node test/server.test.js && node test/apps.test.js && node test/presence.test.js && node test/cable.test.js && node test/hook.test.js",
     "dist": "electron-builder --win --x64"
   },
   "build": {
@@ -18,7 +18,10 @@
       "*.js",
       "server/server.js",
       "renderer/**",
-      "assets/**"
+      "assets/**",
+      "!node_modules/uiohook-napi/{src,libuiohook,binding.gyp,README.md}",
+      "!node_modules/uiohook-napi/prebuilds/!(win32-x64)",
+      "!**/*.map"
     ],
     "electronLanguages": [
       "de",
@@ -56,7 +59,8 @@
       "language": "1031",
       "include": "build/installer.nsh"
     },
-    "publish": null
+    "publish": null,
+    "npmRebuild": false
   },
   "devDependencies": {
     "@fontsource/baloo-2": "^6.0.1",
@@ -68,5 +72,8 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Chemistry7197/Chemboard.git"
+  },
+  "dependencies": {
+    "uiohook-napi": "^1.5.5"
   }
 }
