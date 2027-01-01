@@ -6,7 +6,7 @@ import { initBoard, importFiles } from './board.js';
 import { apply, toggleVoice, voiceKey, endProbe } from './voice.js';
 import { initWeb } from './web.js';
 import { toggleMusic } from './music.js';
-import { D, devices, mic, levels, route, setupDialog, installCable, hasCable } from './devices.js';
+import { D, devices, mic, levels, route, setupDialog, installCable, hasCable, cableMissing } from './devices.js';
 import { toggleMute, meters } from './mixer.js';
 import { setHost } from './settings.js';
 import { initPresence } from './presence.js';
@@ -43,7 +43,7 @@ const ready = (async () => {
   S.set.keysOff = false; await applyKeys(); chem.tray(S.set.tray); initPresence(); if (S.set.host) await setHost(true);
   for (const s of all().filter(s => s.hotkey || s.fav)) load(s).catch(() => {}); // sofort bereit, wenn die Taste kommt
   if (await chem.cable.wanted() === true && !hasCable()) installCable(); // im Setup „Ja, ich habe Admin-Rechte“ gewählt
-  else if (!route() && !S.set.seen) setupDialog();
+  else if (!cableMissing() && !route() && !S.set.seen) setupDialog();
   return true;
 })().catch(e => { console.error(e); toast('Chemboard konnte nicht starten: ' + e.message, { bad: true }); });
 

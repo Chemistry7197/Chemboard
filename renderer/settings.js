@@ -34,7 +34,7 @@ views.settings = () => {
       field('Dein Mikrofon', dev(D.ins, s.mic, d => { s.mic = d; mic(); }, 'Standardmikrofon', 'Dein Mikrofon')),
       field('Deine Kopfhörer', dev(D.outs, s.mon, d => { s.mon = d; devices(); }, 'Standardausgabe', 'Deine Kopfhörer')),
       field('Ausgang für die anderen', dev(D.outs, s.out, d => { s.out = { ...(d || { id: 'none', label: 'none' }), had: D.outs.some(x => VIRTUAL.test(x.label)) }; devices(); }, 'Keiner', 'Ausgang für die anderen'), 'Das virtuelle Mikrofon'),
-      h('div', { class: 'row' }, h('button', { onclick: setupDialog }, 'Verbindung prüfen'), !hasCable() && h('button', { onclick: installCable }, 'Virtuelles Mikrofon einrichten (Admin)'), h('button', { onclick: () => chem.help('sound') }, 'Windows-Toneinstellungen'))),
+      h('div', { class: 'row' }, h('button', { onclick: setupDialog }, 'Verbindung prüfen'), !hasCable() && h('button', { onclick: () => installCable() }, 'Virtuelles Mikrofon einrichten (Admin)'), h('button', { onclick: () => chem.help('sound') }, 'Windows-Toneinstellungen'))),
     h('section', { class: 'card' }, h('h2', {}, 'Mikrofon'),
       flag('Rauschen entfernen', 'noise', mic), flag('Automatisch aussteuern', 'auto', mic, 'Hilft, wenn dein Mikro sehr leise ist'),
       ctl('Stille sperren', -60, -20, 1, s.gate, v => v <= -60 ? 'aus' : v + ' dB', v => { s.gate = v; apply(); save(); }, -60),

@@ -84,16 +84,30 @@ const useSonar = guard(async () => {
 });
 export const hasCable = () => D.outs.some(d => VIRTUAL.test(d.label));
 const hijacked = () => { const d = D.outs.find(x => x.deviceId === 'default'); return d && VIRTUAL.test(d.label); };
-export const installCable = guard(async () => {
-  dialog(h('h2', {}, 'Virtuelles Mikrofon wird eingerichtet'),
-    h('p', {}, 'Chemboard lädt VB-CABLE von VB-Audio. Gleich fragt Windows nach Admin-Rechten und danach, ob du die Gerätesoftware installieren willst. Bestätige beides.'),
-    h('p', { class: 'muted' }, 'VB-CABLE kommt von www.vb-cable.com und läuft auf Spendenbasis. Jede Unterstützung ist dort willkommen.'));
-  let r; try { r = ok(await chem.cable.install()); } catch (e) { setupDialog(); throw e; }
-  S.set.cable = true; save(); await devices();
+const STEPS = { laden: 'VB-CABLE wird von VB-Audio geladen', pruefen: 'Signatur wird geprüft', erlaubnis: 'Windows fragt dich um Erlaubnis', installieren: 'Treiber wird installiert', suchen: 'Chemboard sucht das neue Mikrofon' };
+let stepList = null;
+chem.cable.onStep(s => { if (!stepList) return; const k = Object.keys(STEPS), n = k.indexOf(s); [...stepList.children].forEach((li, i) => { li.className = i < n ? 'done' : i === n ? 'now' : ''; }); });
+const credit = () => h('p', { class: 'muted' }, 'VB-CABLE kommt von www.vb-cable.com und läuft auf Spendenbasis. Jede Unterstützung ist dort willkommen.');
+const again = () => h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => installCable() }, 'Nochmal versuchen'), h('button', { onclick: () => installCable(true) }, 'Mit Fenster installieren'), h('button', { onclick: () => chem.help('cable') }, 'VB-CABLE öffnen'));
+export async function installCable(show = false) {
+  show = show === true; stepList = h('ol', { class: 'steps' }, Object.values(STEPS).map(t => h('li', {}, t)));
+  dialog(h('h2', {}, 'Virtuelles Mikrofon wird eingerichtet'), stepList,
+    h('p', {}, 'Siehst du keine Abfrage von Windows? Dann blinkt unten in der Taskleiste ein blau-gelbes Schild. Klick darauf und bestätige mit „Ja“.'),
+    show && h('p', {}, h('b', {}, 'Danach öffnet sich das Fenster von VB-CABLE: '), 'Klick dort auf „Install Driver“ und schließ es, wenn es fertig ist.'), credit());
+  let r; try { r = ok(await chem.cable.install(show)); } catch (e) {
+    stepList = null; return dialog(h('h2', {}, 'Das hat nicht geklappt'), h('p', {}, e.message), h('p', { class: 'muted' }, '„Mit Fenster installieren“ zeigt dir das Setup von VB-CABLE, dort klickst du selbst auf „Install Driver“.'), again(), h('div', { class: 'row' }, closeBtn('Schließen')));
+  }
+  stepList = null; S.set.cable = true; save(); await devices();
+  for (let i = 0; i < 6 && S.set.cable; i++) { await new Promise(t => setTimeout(t, 500)); await devices(); }
   if (!S.set.cable) { await mic(); setupDialog(); redraw('settings'); return toast('Virtuelles Mikrofon eingerichtet'); }
-  dialog(h('h2', {}, 'Starte jetzt deinen PC neu'), h('p', {}, r.restart ? 'VB-CABLE ist installiert, das Mikrofon erscheint aber erst nach einem Neustart.' : 'VB-CABLE ist installiert. Windows zeigt das Mikrofon noch nicht an, das klappt meist nach einem Neustart.'),
+  dialog(h('h2', {}, 'Starte jetzt deinen PC neu'), h('p', {}, 'Windows zeigt das neue Mikrofon noch nicht an, das klappt meist erst nach einem Neustart.'),
     h('p', {}, 'Öffne danach Chemboard, es verbindet sich von selbst. Wähle in Discord als Eingabegerät „CABLE Output“.'), h('div', { class: 'row' }, closeBtn()));
-});
+}
+// Nach dem Neustart immer noch kein Mikrofon: einmal nachfragen
+export function cableMissing() {
+  if (S.set.cable !== true || hasCable()) return false; S.set.cable = 'gefragt'; save();
+  dialog(h('h2', {}, 'Das neue Mikrofon fehlt noch'), h('p', {}, 'Hast du den PC schon neu gestartet? Wenn nicht, mach das zuerst. Wenn doch, hat Windows den Treiber nicht installiert.'), again(), h('div', { class: 'row' }, closeBtn('Schließen'))); return true;
+}
 const useMix = guard(async () => {
   const sm = stereomix(), others = real(D.outs).filter(d => d.deviceId !== sm.out.deviceId && !VIRTUAL.test(d.label));
   if (!others.length) throw new Error('Dafür brauchst du Kopfhörer an einem anderen Anschluss, zum Beispiel USB oder Bluetooth. Sonst hören die anderen sich selbst.');
@@ -132,7 +146,7 @@ function missing() {
         : h('p', {}, 'Gerade nicht gefunden. Öffne SteelSeries GG, schalte Sonar ein und such dann nochmal.')),
     way('Discord-Bildschirmübertragung', !n, h('p', {}, 'Geht sofort und ohne Admin-Rechte. In Discord auf „Bildschirm teilen“ gehen, das Chemboard-Fenster wählen und den Ton mit übertragen. Die anderen hören Sounds und, mit „Für Bildschirmübertragung“ im Tab Musik, auch deine Musik. Deine Stimme läuft normal ohne Effekt über Discord.')),
     way('VB-CABLE', false, h('p', {}, 'Mit Stimmeffekten, ohne SteelSeries. Braucht einmal Admin-Rechte, Chemboard selbst nie. VB-CABLE kommt von www.vb-cable.com und läuft auf Spendenbasis, jede Unterstützung ist dort willkommen.'),
-      h('div', { class: 'row' }, h('button', { onclick: installCable }, 'Mit Admin-Rechten einrichten')), h('p', { class: 'muted' }, 'Oder von Hand:'),
+      h('div', { class: 'row' }, h('button', { onclick: () => installCable() }, 'Mit Admin-Rechten einrichten')), h('p', { class: 'muted' }, 'Oder von Hand:'),
       h('ol', {}, h('li', {}, 'Seite öffnen und das ZIP für Windows herunterladen.'), h('li', {}, 'ZIP entpacken, dann Rechtsklick auf VBCABLE_Setup_x64 und „Als Administrator ausführen“.'), h('li', {}, 'Treiber installieren und den PC neu starten.')),
       h('div', { class: 'row' }, h('button', { onclick: () => chem.help('cable') }, 'VB-CABLE öffnen'))),
     way('Stereomix', false, h('p', {}, 'Geht nur, wenn deine Soundkarte es anbietet und deine Kopfhörer per USB oder Bluetooth laufen.'),

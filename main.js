@@ -102,7 +102,7 @@ handle('open:recording', () => { // klassisches Fenster „Sound“, Reiter „A
   if (process.platform === 'win32') require('child_process').spawn('rundll32.exe', ['shell32.dll,Control_RunDLL', 'mmsys.cpl,,1'], { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
   return true;
 });
-handle('cable:install', () => cable.install({ get: (u, o) => net.fetch(u, o) }));
+handle('cable:install', shown => { show(); return cable.install({ get: (u, o) => net.fetch(u, o), show: shown === true, step: s => tell('cable', s) }); });
 handle('cable:wanted', () => cable.wanted(path.dirname(process.execPath)));
 const presence = createPresence(on => tell('presence', on));
 handle('presence', text => { presence.set(typeof text === 'string' ? text.slice(0, 120) : null); return true; });
