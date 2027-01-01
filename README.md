@@ -17,7 +17,7 @@ Soundboard und Voice Changer für Windows. Keine Admin-Rechte, keine Paywall, ke
 ![Die Stimmen mit den Reglern der Mischung](docs/voice.png)
 
 ## Starten
-- `Chemboard-Setup.exe` installiert Chemboard für dein Benutzerkonto, ohne Admin-Rechte. Startet schneller.
+- `Chemboard-Setup.exe` installiert Chemboard für dein Benutzerkonto, ohne Admin-Rechte. Den Ordner wählst du selbst. Startet schneller.
 - `Chemboard.exe` läuft ohne Installation.
 
 Beide nutzen dieselben Daten in `%APPDATA%\Chemboard`. Die Dateien sind nicht signiert, deshalb kann Windows beim ersten Start warnen.
